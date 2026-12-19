@@ -341,3 +341,32 @@ The existing x64 Windows flow is entirely MinGW-based; the arm64 port is MSVC
   zarith (large), (b) clang-cl build of gmp --disable-assembly generic C
   through cygwin autotools (medium-large, uncertain), (c) patch the cone
   to drop tls (architecturally unacceptable).
+
+## gmp integration implementation sketch (for next session)
+
+- Probe step added to phase-1 workflow: vcpkg install gmp:arm64-windows
+  with --x-install-root=D:/vcpkg-installed. VERIFY first: does the run
+  produce gmp.h + gmp.lib? vcpkg port is autotools-based (vcpkg-make) —
+  it uses msys2 internally, independent of our cygwin. lgpl notes: gmp is
+  LGPL-3; logseq is AGPL — static linking acceptable but flag for review.
+- If artifacts exist, remaining integration work:
+  1. Overlay shadow packages conf-gmp.N+arm64 and conf-gmp-powm-sec.N+arm64:
+     drop the host-arch-x86_64 dep, depend host-arch-arm64 instead; build
+     test compiles a trivial powm_sec probe with clang-cl. Inject paths:
+     copy gmp.h into <switch>/lib/ocaml (same trick as sqlite3.h — every
+     stub compile carries that -I) and gmp.lib next to it or use LIB env.
+     Reference opam files: opam-repository packages/conf-gmp/conf-gmp.2
+     and conf-gmp-powm-sec/conf-gmp-powm-sec.1 (sparse checkout attempt
+     at /tmp/opam-repo-peek failed — refetch).
+  2. zarith: inspect its configure/dune discovery — it probes gmp.h and
+     links -lgmp; the include trick covers compile, linking needs the .lib
+     findable by flexlink (LIB env in the msvc opam env, or copy into
+     <switch>/lib alongside other .lib files — inspect how flexlink
+     resolves -l on win32: search paths from the ocaml mklib config).
+  3. mirage-crypto then compiles C with clang-cl /W2 — pre-audited OK.
+- AFTER gmp: remainder of cone should complete (melange compile-time is
+  the remaining unknown), then db-worker dune build + native tests —
+  watch cygwin/win path translation in dune-configurator and the
+  vendored sqlite fetch scripts.
+- NOTE the retry loop in the deps step is now HARMFUL for solver errors
+  (wastes 2x time) — consider gating retries to fetch failures only.
