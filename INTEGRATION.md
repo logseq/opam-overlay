@@ -320,3 +320,24 @@ The existing x64 Windows flow is entirely MinGW-based; the arm64 port is MSVC
   shared mutable state. Applied on branch win-arm64-native only.
 - If deps install now completes: next failures to expect are in the
   db-worker dune build itself (vendored sqlite compile, runtest).
+
+## THE GMP WALL — current hard frontier (2026-12-19T23:30Z)
+
+- Deps-cone terminal failure is now a SOLVER conflict, not build errors:
+  deps-of-logseq-db-worker -> mirage-crypto-pk -> conf-gmp-powm-sec ->
+  host-arch-x86_64. Even the newest mirage-crypto-pk 2.4.1 hard-depends
+  on conf-gmp-powm-sec {build} + zarith >= 1.13. No version dodge exists.
+  (Earlier "git cache push" noise in artifacts was from retry attempt 1;
+  tarball pins DID fix the pin-fetch phase.)
+- x64 solves this through mingw-built gmp; arm64 has no mingw — MSVC or
+  nothing. Upstream GMP does not support MSVC at all; MPIR is x86-stale.
+- HYPOTHESIS TO TEST: vcpkg ships gmp for arm64-windows triplets
+  (Microsoft maintains MSVC patches). windows-11-arm runners carry vcpkg.
+  Plan: probe `vcpkg install gmp:arm64-windows` in CI; if it yields
+  headers+lib, write overlay conf-gmp/conf-gmp-powm-sec arm64 variants
+  pointing at the vcpkg prefix, then zarith should compile its stubs
+  against it (zarith discover respects env/paths — verify).
+- FALLBACKS if vcpkg fails: (a) port mirage-crypto-pk RSA math off
+  zarith (large), (b) clang-cl build of gmp --disable-assembly generic C
+  through cygwin autotools (medium-large, uncertain), (c) patch the cone
+  to drop tls (architecturally unacceptable).
