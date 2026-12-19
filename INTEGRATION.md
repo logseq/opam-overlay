@@ -370,3 +370,11 @@ The existing x64 Windows flow is entirely MinGW-based; the arm64 port is MSVC
   vendored sqlite fetch scripts.
 - NOTE the retry loop in the deps step is now HARMFUL for solver errors
   (wastes 2x time) — consider gating retries to fetch failures only.
+
+## vcpkg probe status note (2026-12-19T23:55Z)
+
+- vcpkg gmp build still running after ~20min in CI — expected slowness:
+  vcpkg-make drives msys2 autotools which is x64-emulated on the arm64
+  runner. ACTION WHEN IT COMPLETES: cache D:/vcpkg-installed between
+  runs (add a cache layer keyed on the gmp version) or copy artifacts to
+  a stable prefix; do not rebuild every run.
