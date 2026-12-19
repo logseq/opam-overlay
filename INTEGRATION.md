@@ -153,3 +153,25 @@ The existing x64 Windows flow is entirely MinGW-based; the arm64 port is MSVC
 - opam validate step must use `opam exec --switch=arm64` — bare binary
   invocation lacks the MSVC env (ocaml-env-msvcarm64 setenv only applies
   through opam).
+
+## Logseq-side progress (2025-12-19T17:30Z)
+
+- Branch `win-arm64-native` in logseq/logseq: phase-1 validation workflow
+  (`.github/workflows/win-arm64-native.yml`) — opam bootstrap + sqlite3 shim
+  + db-worker native build. Iterating.
+- `.github/scripts/win-arm64-sqlite3.sh`: amalgamation build inside the
+  opam switch env (MSVC arm64), emits import lib + headers + sqlite3.pc
+  for conf-sqlite3/dune-configurator.
+- db-worker vendors sqlite3+sqlite-vec from source at build time, so the
+  shim is only needed for the ocaml-sqlite3 bindings' own compilation;
+  no sqlite DLL ships at runtime.
+- deps cone audit for arm64: mirage-crypto safe (aarch64 probe precedes
+  _WIN64, no ACCELERATE/ENTROPY on arm64; watch clang-cl /Wall+/WX
+  strictness), bigstringaf zero x86-isms, decompress pure OCaml.
+- build.py additive patches in the worktree (uncommitted): pdfium
+  win-arm64 entry (sha256 9c659bf0cd...) + WebView2Loader arch selection
+  (nuget has build/native/arm64/WebView2Loader.dll).
+- Pending design: SDL3 + libwebp MSVC static libs vs the mingw-shaped
+  dune link flags (`-l:libwebp.a` is GNU-ld syntax, needs rework).
+- Iteration costs: cygwin install ~8-10min, cold switch ~25min, deps
+  install unknown first time. Switch cache key win-arm64-opam-5.5.2-v1.
