@@ -126,3 +126,30 @@ The existing x64 Windows flow is entirely MinGW-based; the arm64 port is MSVC
   with clang-cl via dune — no mingw-isms expected, but untested)
 - SDL3 cmake build with clang-cl arm64 (upstream supports MSVC arm64 officially)
 - whether lui's platform bridge C code has mingw/gcc-isms that clang-cl rejects
+
+## Operational state (as of 2025-12-19T17:00Z)
+
+- **logseq/ocaml** branch `windows-arm64`: full world.opt bootstrap green on CI;
+  native+bytecode validation suite 5/5 PASS; dynlink/cmxs runtime PASS.
+  Direct-link smoke `native arm64 works` confirmed.
+- **logseq/flexdll** branch `windows-on-arm64` (submodule-pinned in ocaml):
+  carries circular-alternatename fix, defined-symbol short-circuit fix,
+  arm64 PAGEOFFSET_12L/BRANCH26-masking/PAGEBASE page-arithmetic fixes,
+  ADDR32NB wiring, default_arm64.manifest, flexdll.install manifest entry.
+  The two semantic fixes are upstream as ocaml/flexdll#171.
+- **logseq/msvs-tools** branch `windows-on-arm64`: VS18/VS2026 preference +
+  COMPILERS registration + assembler string-compare fix. Detection now rc=0
+  on windows-11-arm runners; msvs-opam end-to-end simulation generates a
+  valid conf-msvcarm64.config.
+- **opam-overlay** (this repo): all 9 packages lint-clean; registered as
+  default repo in the E2E workflow via `opam repository add --set-default`
+  (plain `repository add` exits 50 without a switch and silently fails to
+  index — the --set-default ordering matters).
+- In flight: opam E2E switch build (logseq/ocaml run 50513132492) — the first
+  full opam-driven compiler build with all fixes.
+- CI iteration costs: probe workflow ~8 min; opam E2E ~45-60 min. The probe
+  workflow (.github/workflows/msvs-detect-probe.yml + tools/ci/msvs_probe.sh)
+  is the cheap harness for MSVC-environment questions.
+- opam validate step must use `opam exec --switch=arm64` — bare binary
+  invocation lacks the MSVC env (ocaml-env-msvcarm64 setenv only applies
+  through opam).
