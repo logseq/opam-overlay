@@ -1,0 +1,29 @@
+MSVC's CRT spells the POSIX fd IO functions with a leading underscore
+(_read/_write, declared in <io.h>); there is no unistd.h and no read/write
+declarations. blake3_stubs.c included no IO header at all on _WIN32, so
+clang-cl rejects the implicit declarations (C99). Map the POSIX spellings
+onto the CRT ones on Windows.
+
+--- a/src/ocaml-blake3-mini/blake3_stubs.c
++++ b/src/ocaml-blake3-mini/blake3_stubs.c
+@@ -6,6 +6,10 @@
+ #include <sys/stat.h>
+ #include <unistd.h>
+ #endif
++#ifdef _WIN32
++#include <io.h>
++#define read _read
++#endif
+ 
+ #include <caml/alloc.h>
+ #include <caml/bigarray.h>
+--- a/src/dune_trace/dune_trace_stubs.c
++++ b/src/dune_trace/dune_trace_stubs.c
+@@ -10,6 +10,7 @@
+ #ifdef _MSC_VER
+ #include <io.h>
+ typedef SSIZE_T	ssize_t;
++#define write _write
+ #else
+ #include <unistd.h>
+ #endif
