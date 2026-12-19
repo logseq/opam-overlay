@@ -168,10 +168,32 @@ The existing x64 Windows flow is entirely MinGW-based; the arm64 port is MSVC
 - deps cone audit for arm64: mirage-crypto safe (aarch64 probe precedes
   _WIN64, no ACCELERATE/ENTROPY on arm64; watch clang-cl /Wall+/WX
   strictness), bigstringaf zero x86-isms, decompress pure OCaml.
-- build.py additive patches in the worktree (uncommitted): pdfium
+- build.py additive patches committed on the branch: pdfium
   win-arm64 entry (sha256 9c659bf0cd...) + WebView2Loader arch selection
   (nuget has build/native/arm64/WebView2Loader.dll).
 - Pending design: SDL3 + libwebp MSVC static libs vs the mingw-shaped
   dune link flags (`-l:libwebp.a` is GNU-ld syntax, needs rework).
 - Iteration costs: cygwin install ~8-10min, cold switch ~25min, deps
   install unknown first time. Switch cache key win-arm64-opam-5.5.2-v1.
+
+## Logseq-side progress (2026-12-19T18:15Z)
+
+- opam switch cache is warm (key win-arm64-opam-5.5.2-v1): iterations now
+  reach the deps stage in minutes instead of a 25min cold switch build.
+- sqlite3 shim built successfully with clang-cl (static lib, no DLL).
+  Script revised to: `clang-cl -c sqlite3.c` + `lib -out:sqlite3.lib` —
+  MSVC does not auto-export symbols, and a static archive removes the
+  runtime DLL dependency entirely. Uses cygwin unzip (no python3 in the
+  minimal cygwin package set).
+- TRAP: the windows-11-arm runner image carries Strawberry Perl whose
+  `pkg-config` is a perl script broken under cygwin bash ("Can't open
+  perl script"). C:\Strawberry\perl\bin precedes the cygwin dir in the
+  inherited Windows PATH. Fix: `export PATH="/usr/bin:$PATH"` in every
+  step where pkg-config resolution matters (verify + opam deps install).
+- sqlite3-ocaml 5.4.2 discover.ml: on non-mingw Windows (system=win32)
+  it calls bare `pkg-config --cflags/--libs sqlite3` — this path has
+  never been exercised in Logseq CI (x64 builds are all mingw, which
+  takes the pkgconf --personality branch). The shim .pc feeds it.
+- Git attribution cleanup: win-arm64-native history rewritten once
+  (trees identical, user-approved force-push) — logseq repo forbids
+  agent names in commits.
