@@ -1,0 +1,23 @@
+opam-version: "2.0"
+synopsis: "Microsoft Visual Studio environment settings detection script (arm64)"
+description: """
+This package installs the msvs-detect utility from the msvs-tools package which
+can be used to find additional values required for the PATH, INCLUDE and LIB
+environment variables in order to use the Microsoft C compiler (cl).
+
+This variant uses the windows-on-arm64 branch which adds ARM64 support."""
+maintainer: "David Allsopp <david.allsopp@metastack.com>"
+authors: "David Allsopp"
+license: "BSD-3-clause"
+homepage: "https://github.com/metastack/msvs-tools#readme"
+bug-reports: "https://github.com/metastack/msvs-tools/issues"
+available: os = "win32"
+dev-repo: "git+https://github.com/metastack/msvs-tools.git"
+url {
+  src:
+    "https://github.com/logseq/msvs-tools/archive/75957208356b2933c0762b3f578ac01abd9755cd.tar.gz"
+  checksum: [
+    "sha256=911d6a794b17e14544f932f4dab81cc61aed6dade698460783778a00c0d0b321"
+    "sha512=acb0f8c63eaa86eafb3570ab91504907a8ff0cdc4522c3007e01884756bc9264cad8bd3a50e125c5e1de274ddffbc57060b086bbac7c2e8a502eb2b9f310a8e7"
+  ]
+}
