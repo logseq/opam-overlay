@@ -257,3 +257,19 @@ The existing x64 Windows flow is entirely MinGW-based; the arm64 port is MSVC
 - Workflow note: `opam pin add` will not reliably re-fetch a moved git
   branch on re-run; `opam pin remove` first, then re-pin (now in the
   phase-1 workflow).
+
+## datascript sqlite stubs win32 port (2026-12-19T20:30Z)
+
+- datascript-ocaml sqlite/datascript_sqlite_stubs.c used pthread mutex +
+  <sqlite3.h> unparameterised include. Port: SRWLOCK mapping (static
+  initializer, kernel32) riding on logseq/datascript-ocaml branch
+  win-arm64-msvc, commit 42e830657181f49eb5d8cbeac20460c9c7726293 —
+  exactly the old pin base (refs/pull/61/head) + 10 lines. Pin bumped in
+  db-worker/scripts/install-opam-deps.sh.
+- Link side needs no patch: c_library_flags already honour
+  DATASCRIPT_SQLITE_LIB_DIR (now pointed at D:/sqlite3-arm64/lib).
+- Include side: sqlite3.h/sqlite3ext.h copied into <switch>/lib/ocaml by
+  the shim script — every stub compile already passes -I for it.
+- opam git download-cache race: multiple pins of the SAME repo
+  (melange-edn x3, melange-transit x3) push colliding refs concurrently;
+  "reference already exists" is transient — deps install now retries x3.
