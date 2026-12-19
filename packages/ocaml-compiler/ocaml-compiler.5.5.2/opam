@@ -109,10 +109,10 @@ build: [
 ]
 install: ["sh" "tools/opam/process.sh" make "install" _:build-id _:name prefix]
 url {
-  src: "https://github.com/logseq/ocaml/archive/2cf2b339dd70015bf8f2c8a06591671ded6a704f.tar.gz"
+  src: "https://github.com/logseq/ocaml/archive/549457aaaabf58b3acc4972571b9164fba3090de.tar.gz"
   checksum: [
-    "sha256=3fc2050fb6df7782a20a6e03bf86f513491b17e96be4df30fdb66d0b960acd17"
-    "sha512=8ff62e923f56cff7af00da9d55ef581603d402fd931a4ddf34a0fcd216932d7daf8086971b03ca5614506735482e31abf369efff0ba584994ec050cd1133b167"
+    "sha256=d193578772ce6389f7d57f0a7d6bd8389a8f941a9153b80754c5105d05f20c52"
+    "sha512=17e606dfa8934b008844347fe4b8bce95f94645354d7159f2ef342cc83072d9eb36018de480c88066bca0b8b6b8e070c9d1091cfcd17e4efe1dbc2b2624a9a72"
   ]
 }
 depopts: [
