@@ -308,3 +308,15 @@ The existing x64 Windows flow is entirely MinGW-based; the arm64 port is MSVC
   export in deps step; ca-certificates required for cygwin git https
   ("remote helper 'https' aborted session" without it). Cache key now
   cygwin-packages-v3. Verification pending in run 50544908514.
+
+## tarball pins — the structural kill (2026-12-19T22:35Z)
+
+- cygwin git https is broken on the runner even with ca-certificates
+  ("remote helper 'https' aborted session") — abandoned; cygwin git must
+  NOT be installed or opam will prefer it over working native git.
+- FINAL solution for same-repo multi-pin cache race: tarball pins
+  (https://github.com/logseq/<repo>/archive/refs/heads/main.tar.gz) for
+  melange-edn x3 + melange-transit x3 — no git cache, no ref pushes, no
+  shared mutable state. Applied on branch win-arm64-native only.
+- If deps install now completes: next failures to expect are in the
+  db-worker dune build itself (vendored sqlite compile, runtest).
