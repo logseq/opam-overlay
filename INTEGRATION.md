@@ -234,3 +234,26 @@ The existing x64 Windows flow is entirely MinGW-based; the arm64 port is MSVC
 - The dune shadow package was removed from the overlay; a same-version
   shadow in a rank-1 repo silently steers all resolution and is a hazard
   when its patch pipeline is unproven.
+
+## POSIX fd IO disease class in the dependency cone (2026-12-19T19:45Z)
+
+- clang-cl/UCRT: `read`/`write`/`close`/`open` are NOT declared unless
+  <io.h> is included, and even then the non-underscore spellings are
+  legacy aliases. Use the CRT underscore variants. Proven pattern
+  (CI-validated in dune's blake3_stubs.c):
+      #ifdef _WIN32
+      #include <io.h>
+      #define read _read
+      #endif
+- dune 3.24.2 required fixes in: src/ocaml-blake3-mini/blake3_stubs.c,
+  src/dune_trace/dune_trace_stubs.c, vendor/sha/sha{1,256,512}_stubs.c,
+  src/dune_pkg/md5_stubs.c — all riding on logseq/dune branch
+  msvc-shims-3.24.2 (pin target). Upstream PR ocaml/dune#18460 carries
+  the same fixes against main.
+- Audited CLEAN (no POSIX fd usage in C stubs): digestif 1.4.2,
+  bigstringaf 0.10.0, checkseum 0.5.2, sqlite3-ocaml 5.4.2, spawn,
+  mirage-crypto(-rng) win32 paths. The disease appears confined to
+  dune's own vendored C.
+- Workflow note: `opam pin add` will not reliably re-fetch a moved git
+  branch on re-run; `opam pin remove` first, then re-pin (now in the
+  phase-1 workflow).
