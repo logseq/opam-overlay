@@ -297,3 +297,14 @@ The existing x64 Windows flow is entirely MinGW-based; the arm64 port is MSVC
   committed. UNCOMMITTED local file: .github/workflows/win-arm64-host.yml
   draft in the logseq-arm64 worktree — review then commit when phase-1
   green. x64 reference flow uses mingw everywhere — arm64 uses MSVC.
+
+## git-for-windows vs cygwin git (2026-12-19T22:05Z)
+
+- opam pin fetch of same-repo multi-pins (melange-edn x3 etc) pushes
+  identical cache refs; native git-for-windows fails deterministically
+  with "cannot lock ref: reference already exists" — POSIX platforms
+  (incl. x64 CI) never see this. OPAMJOBS=1 does NOT help (not a race).
+- Fix chain in phase-1 workflow: cygwin git added to packages + PATH
+  export in deps step; ca-certificates required for cygwin git https
+  ("remote helper 'https' aborted session" without it). Cache key now
+  cygwin-packages-v3. Verification pending in run 50544908514.
