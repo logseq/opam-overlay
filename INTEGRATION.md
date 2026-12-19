@@ -219,3 +219,18 @@ The existing x64 Windows flow is entirely MinGW-based; the arm64 port is MSVC
   (native Win32 threads behind the unified library).
 - dune upstream has intentional MSVC support (lev's dune branches on
   ccomp_type=msvc) — MSVC regressions are the exception, not the norm.
+
+## opam patches: mechanism caveat (2026-12-19T19:20Z)
+
+- Overlay-shipped patches (patches: field + files/ dir) proved unreliable
+  in the CI sequence: opam raises "<patch>: Not_found" even though the
+  patch content demonstrably lands in the extracted sources (verified in
+  a local reproduction with `opam source` — sources patched, error still
+  reported, install aborts exit 31). Root cause not fully isolated;
+  suspects opam's extra-files copy phase. DO NOT rely on overlay patches
+  for now: distribute fixes as fork branches pinned with NAME.VERSION
+  (e.g. `opam pin add dune.3.24.2 git+https://github.com/logseq/dune#msvc-shims-3.24.2`).
+  Local repro preserved at OPAMROOT=/tmp/opam-dune-test.
+- The dune shadow package was removed from the overlay; a same-version
+  shadow in a rank-1 repo silently steers all resolution and is a hazard
+  when its patch pipeline is unproven.
