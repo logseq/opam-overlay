@@ -1,12 +1,20 @@
-MSVC's CRT spells the POSIX fd IO functions with a leading underscore
-(_read/_write, declared in <io.h>); there is no unistd.h and no read/write
-declarations. blake3_stubs.c included no IO header at all on _WIN32, so
-clang-cl rejects the implicit declarations (C99). Map the POSIX spellings
-onto the CRT ones on Windows.
-
+diff --git a/src/dune_trace/dune_trace_stubs.c b/src/dune_trace/dune_trace_stubs.c
+index e572a3e..55635f6 100644
+--- a/src/dune_trace/dune_trace_stubs.c
++++ b/src/dune_trace/dune_trace_stubs.c
+@@ -9,6 +9,7 @@
+ #ifdef _MSC_VER
+ #include <io.h>
+ typedef SSIZE_T	ssize_t;
++#define write _write
+ #else
+ #include <unistd.h>
+ #endif
+diff --git a/src/ocaml-blake3-mini/blake3_stubs.c b/src/ocaml-blake3-mini/blake3_stubs.c
+index a895aaa..0259f19 100644
 --- a/src/ocaml-blake3-mini/blake3_stubs.c
 +++ b/src/ocaml-blake3-mini/blake3_stubs.c
-@@ -6,6 +6,10 @@
+@@ -7,6 +7,10 @@
  #include <sys/stat.h>
  #include <unistd.h>
  #endif
@@ -17,13 +25,3 @@ onto the CRT ones on Windows.
  
  #include <caml/alloc.h>
  #include <caml/bigarray.h>
---- a/src/dune_trace/dune_trace_stubs.c
-+++ b/src/dune_trace/dune_trace_stubs.c
-@@ -10,6 +10,7 @@
- #ifdef _MSC_VER
- #include <io.h>
- typedef SSIZE_T	ssize_t;
-+#define write _write
- #else
- #include <unistd.h>
- #endif
