@@ -273,3 +273,27 @@ The existing x64 Windows flow is entirely MinGW-based; the arm64 port is MSVC
 - opam git download-cache race: multiple pins of the SAME repo
   (melange-edn x3, melange-transit x3) push colliding refs concurrently;
   "reference already exists" is transient — deps install now retries x3.
+
+## Current frontier (2026-12-19T21:15Z) — resume point
+
+- logseq/logseq branch win-arm64-native, phase-1 workflow run 50537918276
+  in flight: deps cone compiling with OPAMJOBS=1 (structural fix for the
+  git-cache ref race — parallel pushes of same-repo pins are invariant,
+  so retries never helped; serialise instead).
+- FIXED so far in the cone: dune 3.24.2 POSIX fd IO (logseq/dune branch
+  msvc-shims-3.24.2, also upstream PR ocaml/dune#18460), datascript
+  pthread->SRWLOCK (logseq/datascript-ocaml@42e830657181, pin bumped),
+  sqlite3 headers staged into <switch>/lib/ocaml,
+  DATASCRIPT_SQLITE_LIB_DIR=D:/sqlite3-arm64/lib.
+- Cone already compiles deep: ppxlib, menhir, melange-edn/transit,
+  sqlite3 5.4.2 bindings all built OK on arm64 MSVC in prior runs.
+- NEXT after deps install: deps cache saves (key win-arm64-opam-deps-*),
+  then db-worker dune build (vendored sqlite fetch, native exe
+  db-worker-node + 6 native test exes), then runtest. Watch for: melange
+  memory, dune-configurator cygwin/win path translation.
+- PHASE-2 after that: host build. Assets ready in logseq repo:
+  .github/scripts/win-arm64-sdl3.sh (3.4.18), win-arm64-libwebp.sh
+  (1.6.0), build.py already has pdfium win-arm64 + WebView2 arch patches
+  committed. UNCOMMITTED local file: .github/workflows/win-arm64-host.yml
+  draft in the logseq-arm64 worktree — review then commit when phase-1
+  green. x64 reference flow uses mingw everywhere — arm64 uses MSVC.
