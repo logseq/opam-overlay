@@ -15,9 +15,9 @@ available: os = "win32"
 dev-repo: "git+https://github.com/metastack/msvs-tools.git"
 url {
   src:
-    "https://github.com/logseq/msvs-tools/archive/75957208356b2933c0762b3f578ac01abd9755cd.tar.gz"
+    "https://github.com/logseq/msvs-tools/archive/c98cb8cfb5523bd9aaf7e9bc06e96545f2703ec0.tar.gz"
   checksum: [
-    "sha256=911d6a794b17e14544f932f4dab81cc61aed6dade698460783778a00c0d0b321"
-    "sha512=acb0f8c63eaa86eafb3570ab91504907a8ff0cdc4522c3007e01884756bc9264cad8bd3a50e125c5e1de274ddffbc57060b086bbac7c2e8a502eb2b9f310a8e7"
+    "sha256=ae4f534dbed3b642714af76a946ecf607146a70ea5a8ecd951c7be3be71da6cb"
+    "sha512=f7ad4c53b1d8e731856947c5003426891374c44be711fd3fbfe87ac5adbcbfe37d3818e6b47a833f4d31b26fd37eab7d71203fdb5c8435debb66629ec5eadd3f"
   ]
 }
