@@ -1,0 +1,30 @@
+opam-version: "2.0"
+maintainer: "Markus Mottl <markus.mottl@gmail.com>"
+authors: [
+  "D. Richard Hipp"
+  "Dan Kennedy"
+  "Joe Mistachkin"
+]
+homepage: "http://www.sqlite3.org"
+dev-repo: "git+https://github.com/mmottl/sqlite3-ocaml.git"
+license: "blessing"
+bug-reports: "https://github.com/logseq/opam-overlay/issues"
+synopsis: "Virtual package relying on a SQLite3 library system installation (MSVC arm64)"
+description: """
+Overlay variant of conf-sqlite3 for aarch64-pc-windows (MSVC) builds.
+
+Upstream conf-sqlite3 is mingw-only on Windows: it hard-depends on the
+mingw-w64 sysroot sqlite3 and probes it with a mingw pkgconf personality.
+There is no upstream sqlite build for arm64 Windows at all.
+
+This variant simply requires that `pkg-config sqlite3` succeeds. Consumers
+are expected to build the sqlite3 amalgamation with the arm64 MSVC toolchain
+and place a sqlite3.pc on PKG_CONFIG_PATH beforehand (the Logseq
+install-opam-deps scripts do this)."""
+build: [
+  ["pkgconf" "pkg-config" "sqlite3"]
+]
+depends: [
+  "conf-pkg-config" {build}
+]
+available: os = "win32"
