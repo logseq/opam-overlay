@@ -85,3 +85,44 @@ pure OCaml or self-contained:
   vcvarsall adds to PATH (proven by ilammy/msvc-dev-cmd flows).
 - opam itself runs fine as the x64 binary under emulation; only the compiler
   toolchain output must be native arm64.
+
+## deps/ui ocaml_host/build.py adaptation surface (exact change list)
+
+The existing x64 Windows flow is entirely MinGW-based; the arm64 port is MSVC
+(no mingw-arm64 OCaml exists anywhere). Concrete changes needed:
+
+1. **PDFium**: `PDFIUM_WINDOWS_ARCHIVES` has only `amd64`. bblanchon/pdfium-binaries
+   ships `pdfium-win-arm64.tgz` (MSVC .lib, verified exists) — add an `arm64`
+   entry. The machine key comes from `platform.machine().lower()` which is
+   `ARM64` on Windows/arm64 python — normalize-case check needed in the
+   `{"arm64": ..., "x86_64": ...}` mapping at line ~143.
+2. **WebView2Loader.dll**: hardcoded `build/native/x64/WebView2Loader.dll` from
+   the nuget — the package also ships `build/native/arm64/WebView2Loader.dll`;
+   select by arch. Loader arch must match the process.
+3. **SDL3**: `windows_sdl_dir()` requires the *MinGW* dev layout. For arm64,
+   SDL3 must be built from source with MSVC (cmake, clang-cl or cl, arm64
+   toolchain) producing SDL3.lib/SDL3.dll; the pkg-config shim generator
+   (`windows_sdl_pkg_config`) already strips `-mwindows` for FlexDLL and can be
+   reused, but the .pc must reference the MSVC import library layout
+   (lib/SDL3.lib rather than mingw's lib/libSDL3.dll.a).
+4. **libwebp**: same story — `LIBWEBP_DIR` is a MinGW SDK; need an MSVC arm64
+   build (cmake) or vcpkg-style layout, plus .pc shim.
+5. **sqlite3** (db-worker): build from amalgamation with clang-cl —
+   scripts/build-sqlite3-msvc.sh in this repo is the reference; the
+   conf-sqlite3 overlay variant drops the mingw hard-dependency.
+6. **subsystem/icon embedding** (`patch_windows_gui_subsystem`,
+   `embed_windows_icon`): arch-independent PE manipulation — no change needed.
+7. **opam bootstrap**: replace ocaml/setup-ocaml for the windows-arm64 job with
+   a custom step (cygwin + opam x64 binary + overlay repo + switch create) —
+   exactly the flow validated by windows-arm64-opam.yml in logseq/ocaml.
+   Constraints already encoded in Logseq scripts apply: short OPAMROOT
+   (D:\opamroot style, <48 chars), wrap-*-commands=[] on GH runners.
+
+## Open questions to validate empirically (in order)
+
+- does `ocamlopt` in the opam switch link end-to-end (flexlink→link.exe) —
+  validated by the E2E workflow's validate step
+- sqlite3 amalgamation linking against ocaml sqlite3 bindings (C stubs compile
+  with clang-cl via dune — no mingw-isms expected, but untested)
+- SDL3 cmake build with clang-cl arm64 (upstream supports MSVC arm64 officially)
+- whether lui's platform bridge C code has mingw/gcc-isms that clang-cl rejects
