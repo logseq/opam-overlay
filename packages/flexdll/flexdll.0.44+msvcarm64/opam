@@ -9,9 +9,9 @@ synopsis: "FlexDLL Sources (MSVC arm64 fixes)"
 description: "Source package for FlexDLL. Installs the required files for
 bootstrapping FlexDLL as part of an OCaml build."
 url {
-  src: "https://github.com/logseq/flexdll/archive/64d1b102b507341aa0714acab3af123be2819cec.tar.gz"
+  src: "https://github.com/logseq/flexdll/archive/0ef8411c8ca9eb6d116e8ac33c92588f710652f1.tar.gz"
   checksum: [
-    "sha256=59ab22b4ad0460467ca002c45524cc3400039e8434d1442605489c0e5e0e1f4a"
-    "sha512=df045a5a4785969f39e000b99ae193f7f4c083b795a24e1f616ee2c54f92cc2d681810040a80238e77ff60ddd6dbccdf8ec1060df5987d8796067213727269f5"
+    "sha256=070d3522bbbf6a8decc14c578960769d61f8e9d6d9e28ed3d7a76758da4e0f5e"
+    "sha512=69fcb9fb5f246440e5d7a048a2c27655a6b0775653c6d3322ee79c6171be91f7dbb668b525cd6659d522b3ba8074e09ded21a5345e57a90aa77e707c0077729c"
   ]
 }
