@@ -10,6 +10,16 @@ support to OCaml 5.5.2, built from the `windows-arm64` branches of:
 - [logseq/msvs-tools](https://github.com/logseq/msvs-tools) — MSVC environment
   detection with arm64 support (dra27's windows-on-arm64 branch)
 
+## Prerequisites
+
+- Windows ARM64 with Visual Studio 2022 including the ARM64 build tools
+- **LLVM/clang-cl on PATH** — the OCaml arm64 runtime requires clang-cl
+  (cl.exe cannot assemble the runtime's `.S` files); `msvs-detect` only
+  injects the MSVC directories, so clang-cl must be independently available.
+  GitHub's windows-11-arm runners have it preinstalled; on a user machine
+  install LLVM or the VS "C++ Clang tools" component.
+- Cygwin (opam's build recipes assume it on Windows)
+
 ## Usage (on Windows ARM64, native or x64-emulated opam)
 
 ```
