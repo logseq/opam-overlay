@@ -62,3 +62,26 @@ pure OCaml or self-contained:
   in CI
 - native dynlink (cmxs) relocation engine: bit-level fixes in
   flexdll `msvcarm64-work`; first empirical test in CI
+
+## Runner environment facts (windows-11-arm GitHub-hosted, validated 2025-12-19)
+
+- The image carries **Visual Studio Enterprise 2026 (18.x)**, not VS2022 —
+  `C:\Program Files\Microsoft Visual Studio\18\Enterprise`.
+- vswhere.exe is present both at the canonical installer location and on PATH
+  (chocolatey shim at `/cygdrive/c/ProgramData/Chocolatey/bin/vswhere`).
+- **msvs-tools (incl. dra27's arm64 branch) silently fails on this image for
+  every architecture**: instances enumerate as `VS18.x` but the default
+  MSVS_PREFERENCE topped out at `VS17.*` and the COMPILERS registry had no
+  VS18 entry, so detection exited 1 with no output. Fixed in the logseq fork
+  (branch windows-on-arm64, commits c98cb8c + 066acbb). Same breakage hits
+  upstream x64 users on VS2026 runners — upstream-worthy fix.
+- `msvs-opam` invokes msvs-detect with `--with-assembler --with-mt`, so
+  validation additionally requires `armasm64.exe` and `mt.exe` in the
+  vcvars-arm64 PATH.
+- cygwin paths: cygdrive prefix is `/cygdrive` (NOT MSYS2-style `/c`).
+- The full arm64 toolchain (arm64 CRT import libs, link.exe) is proven
+  present: the direct compiler CI links working arm64 executables through it.
+- clang-cl/llvm-strip ship inside the VS LLVM tools directory which
+  vcvarsall adds to PATH (proven by ilammy/msvc-dev-cmd flows).
+- opam itself runs fine as the x64 binary under emulation; only the compiler
+  toolchain output must be native arm64.
