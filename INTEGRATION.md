@@ -197,3 +197,25 @@ The existing x64 Windows flow is entirely MinGW-based; the arm64 port is MSVC
 - Git attribution cleanup: win-arm64-native history rewritten once
   (trees identical, user-approved force-push) — logseq repo forbids
   agent names in commits.
+
+## Dep-cone compile findings (2026-12-19T19:00Z)
+
+- dune 3.24.2 itself was the first hard failure: blake3_stubs.c calls
+  POSIX read() with zero IO headers on _WIN32, dune_trace_stubs.c calls
+  write() likewise; MSVC CRT declares only _read/_write in <io.h>.
+  clang-cl treats implicit declarations as hard C99 errors. Broken on
+  x64 MSVC too — not arm64-specific. Overlay shadows dune.3.24.2 with
+  io.h+macro shims; upstream PR ocaml/dune#18460 filed with changelog.
+- TRAP: opam's internal patcher applies hunks strictly — a hand-written
+  patch whose @@ line numbers are off fails with cryptic "Not_found"
+  even when GNU patch fuzzes it into place. Always generate overlay
+  patches with git diff/format-patch against the real tarball tree.
+- Audited and clean for aarch64-msvc: mirage-crypto 2.4.1 (x86 files
+  compile unconditionally but inert behind __mc_ACCELERATE__ which
+  cfg.exe never defines on arm64; rng has a proper BCryptGenRandom
+  win32 path), digestif 1.4.2 (SIMD behind __x86_64__ && ACCELERATE),
+  bigstringaf 0.9.1, decompress (pure OCaml), eio_windows (pure OCaml,
+  uses runtime win32 primitives). threads.posix exists on win32 OCaml 5
+  (native Win32 threads behind the unified library).
+- dune upstream has intentional MSVC support (lev's dune branches on
+  ccomp_type=msvc) — MSVC regressions are the exception, not the norm.
