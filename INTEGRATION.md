@@ -411,3 +411,29 @@ The existing x64 Windows flow is entirely MinGW-based; the arm64 port is MSVC
   Overlay zarith variant can inject -I/-L of the vcpkg gmp prefix the
   same way. openbsd/macos lines in packages/zarith/zarith.1.7-1/opam
   are the exact template.
+
+## Deps frontier — exact work items (2026-12-20T01:40Z)
+
+SOLVER UNLOCKED: mirage-crypto-pk 2.4.1 + zarith 1.14 selected — the
+overlay conf packages satisfy the solver. Remaining build failures:
+
+1. conf-gmp.5+arm64 probe broken (TRIVIAL FIX): "no input files" +
+   "test.c missing". Two causes: (a) the generator wrote `\$(ocamlc...)`
+   with a literal backslash-dollar — opam file must contain plain
+   `$(ocamlc -config-var c_compiler)`; (b) verify files/test.c is copied
+   (should be automatic; re-test after fix a). ALSO the raw clang-cl
+   probe has no -I for gmp.h: simplest fix — first build step copies
+   /cygdrive/d/opamroot/arm64/lib/ocaml/gmp.h into the build dir and
+   test.c uses #include "gmp.h".
+2. alcotest 1.10.2 POSIX fd disease: alcotest_stubs.c uses dup/dup2
+   undeclared under clang-cl. Same fix pattern as dune: #ifdef _WIN32
+   io.h + #define dup _dup / dup2 _dup2. Fork logseq/alcotest branch off
+   1.10.2 tag, pin alcotest to the fork in install-opam-deps.sh
+   (pin_tar). mirage-crypto showed no compile errors in the artifact —
+   its failure was cascade noise; re-check after fixes.
+3. eio 1.7 stubs: duplicate/conflicting decl of caml_unix_error at
+   lines 24 vs 105 (truncated in log — pull the full artifact logs at
+   /tmp/of7 if still present, or re-download). Likely OCaml 5.5 header
+   drift — inspect how the decls differ and guard. NOT arm64-specific.
+4. vcpkg gmp still rebuilt each run (~25min) — add cache layer NOW:
+   key on gmp version, path D:/vcpkg-installed.
