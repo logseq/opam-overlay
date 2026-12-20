@@ -403,3 +403,11 @@ The existing x64 Windows flow is entirely MinGW-based; the arm64 port is MSVC
   4. Cache vcpkg artifacts — the build is ~25min emulated.
 - Deps install otherwise READY: all other cone members compile-audited
   or proven on arm64 already.
+
+## zarith configure detail (final note this session)
+
+- zarith build is ./configure + make, and the opam file precedent shows
+  LDFLAGS/CFLAGS env injection is the sanctioned path for locating gmp.
+  Overlay zarith variant can inject -I/-L of the vcpkg gmp prefix the
+  same way. openbsd/macos lines in packages/zarith/zarith.1.7-1/opam
+  are the exact template.
