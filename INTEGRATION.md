@@ -586,3 +586,12 @@ in git fetch protocol — pin would fail. Full SHA verified working locally
 (synchronised OK). Watch for: (1) dune rebuilds from the SHA (configurator
 fix live), (2) mirage-crypto cfg.exe probes pass, (3) eio_windows same,
 (4) deps green → db-worker build + 6 native tests in-run = PHASE-1 DONE.
+
+## Round 13 — the delivery bug (KEY LESSON)
+
+The configurator fix never reached cfg.exe: dune-configurator is a SEPARATE
+opam package installed from upstream, pinning only `dune` doesn't cover it.
+FIX: dual-pin — dune-configurator.3.24.2 tarball-pinned to the same SHA
+7502972ca (tarball avoids same-repo git-cache races). RESUME: run 50622968425.
+WATCH: dune tarball pins may hit dune-subst watermark failure (alcotest
+trap) — if so, convert dune-configurator to git+ pin instead.
