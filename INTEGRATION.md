@@ -603,3 +603,25 @@ CONFIRMED: dune monorepo uses %%VERSION%% watermarks — tarball pins die at
 git+ same-SHA. Risk note: two same-repo git pins (dune+dune-configurator),
 mitigated by sequential pin-adds + OPAMJOBS=1 + warm cache sharing one clone.
 RESUME: run 50632573648. Deps green → db-worker + 6 tests = phase-1 done.
+
+## Round 15 — deepest progress yet (2026-12-20)
+
+configurator fix CONFIRMED LIVE: dune-configurator dual-pin works, probes
+pass, mirage-crypto now compiles real C code. Two new genuine MSVC-arm64
+first-port issues found and fixed this round:
+1. mirage-crypto entropy_cpu_stubs.c: _MSC_VER used as x86 proxy — immintrin
+   + __rdtsc don't exist on arm64. FIXED in logseq/mirage-crypto@533fc16
+   branch msvc-arm64-2.4.1 (guard with !_M_ARM64). Pinned x4 same-repo
+   tarball pins (mirage-crypto/-rng/-pk/-ec, no watermarks verified).
+   RESIDUAL RISK: aarch64 read_virtual_count uses GNU inline asm under
+   clang-cl — clang parses extended asm in cl mode, expected OK, unverified.
+2. eio_windows stubs: explicit ntdef.h include redefines winnt types.
+   FIXED in eio fork 83f1e4a (drop ntdef.h; winternl.h suffices for the
+   NtCreateFile/IO_STATUS_BLOCK/UNICODE_STRING surface actually used).
+3. mirage-crypto /WX for msvc: donna reference code emits many
+   -Wunsafe-buffer-usage warnings — whether /WX escalates them is
+   UNVERIFIED (warnings seen but error cause was the immintrin one).
+   If next failure is warnings-as-errors: patch cfg.ml warn_flags for msvc.
+RESUME: run 50646061296. Failure set was exactly {mirage-crypto,
+eio_windows}, both patched. Next expected unknowns: GNU asm acceptance,
+/WX escalation, then db-worker build+tests = phase-1.
