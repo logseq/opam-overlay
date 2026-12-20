@@ -703,3 +703,19 @@ cone green except eio_windows. Its remaining errors (from fork tarball
   enum members are NOT #ifndef-detectable, and defining macros before
   headers would corrupt the enum declarations themselves)
 FIX: eio fork 1abd3ff2, pin bumped. RESUME: run 50668975343.
+
+## Round 19 — PHASE-1 NEAR-COMPLETE: deps cone fully green! (2026-12-20)
+
+Run 50668975343 milestones:
+- **ENTIRE dependency cone compiled green** including eio_windows (fork
+  1abd3ff2 with ssize_t/SYMLINK_FLAG/NtSetInformationFile/rename-classes)
+- deps cache saved at 20:04 (win-arm64-opam-deps-5.5.2-v1)
+- **db-worker native build PASSED** — first time ever
+- Native tests HUNG (29min, cancelled): dune runtest piped to tail swallows
+  output when hung. Fixed workflow: --no-buffer + timeout 600.
+CACHE NOTE: deps cache key is fixed — once saved it NEVER updates (immutable
+key). Current cache captured the green state so this is acceptable for now,
+but future dep changes need a manual key version bump.
+RESUME: run 50676885850 (warm) — watch native test streaming output for
+which test hangs. Candidates: cold_start, anything socket/lock/network.
+If green -> phase-1 COMPLETE -> phase-2 host workflow (draft ready).
