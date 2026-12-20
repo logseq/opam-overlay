@@ -568,3 +568,12 @@ eio.1.7 core CONFIRMED COMPILED (712c17e write fix) — absent from failures.
 Failure set was down to exactly {eio_windows, mirage-crypto}, both same cause.
 If rerun is green through deps: db-worker build + 6 native tests follow in
 the same workflow automatically = phase-1 done. Then phase-2 host.
+
+## Round 11 — branch pin staleness (CRITICAL LESSON)
+
+opam git cache does NOT refetch branch pins on new runs: "[dune] synchronised
+(no changes)" meant dune 7502972 never rebuilt; mirage-crypto/eio_windows
+failed identically. FIX: pin dune by exact SHA in workflow (7502972 now).
+SAME DANGER applies to eio branch pin #msvc-shims-1.7 — alcotest too —
+convert to SHA pins if fixes stop landing. New push-triggered run carries
+the SHA pin. Watch for deps green → db-worker build + 6 tests = phase-1.
