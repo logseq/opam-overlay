@@ -577,3 +577,12 @@ failed identically. FIX: pin dune by exact SHA in workflow (7502972 now).
 SAME DANGER applies to eio branch pin #msvc-shims-1.7 — alcotest too —
 convert to SHA pins if fixes stop landing. New push-triggered run carries
 the SHA pin. Watch for deps green → db-worker build + 6 tests = phase-1.
+
+## Round 12 — pin protocol details
+
+RESUME: run 50614191158 is the definitive validation run — dune pinned at
+FULL SHA 7502972cacd15ee06826ee64d234a503a4ab31e2. Short SHAs are NOT valid
+in git fetch protocol — pin would fail. Full SHA verified working locally
+(synchronised OK). Watch for: (1) dune rebuilds from the SHA (configurator
+fix live), (2) mirage-crypto cfg.exe probes pass, (3) eio_windows same,
+(4) deps green → db-worker build + 6 native tests in-run = PHASE-1 DONE.
