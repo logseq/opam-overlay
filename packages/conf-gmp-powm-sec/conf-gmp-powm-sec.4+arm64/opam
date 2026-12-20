@@ -1,12 +1,12 @@
 opam-version: "2.0"
-synopsis: "arm64 MSVC variant: gmp present via the vcpkg arm64 build"
+synopsis: "arm64 MSVC variant: gmp with mpz_powm_sec via the vcpkg arm64 build"
 description:
-  "Shadow of the upstream conf package for aarch64-pc-windows. The upstream win32 path hard-requires mingw and x86; on arm64 the gmp headers and import library are supplied by the CI vcpkg build and staged into the switch."
+  "Shadow of the upstream conf package for aarch64-pc-windows. mpz_powm_sec exists since gmp 5 and the vcpkg port builds gmp 6.3.0, so the probe only needs the header and symbol to compile."
 maintainer: "logseq"
 homepage: "http://gmplib.org/"
 license: "GPL-1.0-or-later"
 build: [
-  ["sh" "-exc" "cp /cygdrive/d/opamroot/arm64/lib/ocaml/gmp.h . && $(ocamlc -config-var c_compiler) -nologo -c test.c"]
+  ["sh" "-exc" "echo '#include \"gmp.h\"' > test.c && echo '#if __GNU_MP_VERSION < 5' >> test.c && echo '#error gmp5 needed for mpz_powm_sec' >> test.c && echo '#endif' >> test.c && echo 'void test(void){mpz_t b;mpz_t e;mpz_t m;mpz_t r;mpz_powm_sec(r,b,e,m);}' >> test.c && cp /cygdrive/d/opamroot/arm64/lib/ocaml/gmp.h . && $(ocamlc -config-var c_compiler) -nologo -c test.c"]
 ]
 depends: ["host-arch-arm64" "conf-gmp"]
 flags: conf

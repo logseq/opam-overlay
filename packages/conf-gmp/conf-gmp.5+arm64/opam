@@ -6,7 +6,7 @@ maintainer: "logseq"
 homepage: "http://gmplib.org/"
 license: "GPL-1.0-or-later"
 build: [
-  ["sh" "-exc" "cp /cygdrive/d/opamroot/arm64/lib/ocaml/gmp.h . && $(ocamlc -config-var c_compiler) -nologo -c test.c"]
+  ["sh" "-exc" "echo '#include \"gmp.h\"' > test.c && echo '#ifndef __GMP_H__' >> test.c && echo '#error no gmp header' >> test.c && echo '#endif' >> test.c && echo 'void test(void){mpz_t n;mpz_init(n);mpz_clear(n);}' >> test.c && cp /cygdrive/d/opamroot/arm64/lib/ocaml/gmp.h . && $(ocamlc -config-var c_compiler) -nologo -c test.c"]
 ]
 depends: ["host-arch-arm64" ]
 flags: conf
