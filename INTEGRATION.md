@@ -719,3 +719,15 @@ but future dep changes need a manual key version bump.
 RESUME: run 50676885850 (warm) — watch native test streaming output for
 which test hangs. Candidates: cold_start, anything socket/lock/network.
 If green -> phase-1 COMPLETE -> phase-2 host workflow (draft ready).
+
+## Round 20 — TESTS RUNNING, mostly green (2026-12-20)
+
+Run 50680111503: db-worker native builds + native tests EXECUTE on arm64
+windows. Passing: test_export_native (all assertions), gc tests, import/
+export graph suite. ONE failure: test_db_sync_sim_native.exe exit 125 —
+uncaught exception escapes alcotest runner (backtrace visible but the
+exception message itself was cut by tail -60; widened to -250). It's a
+randomized simulation test (DB_SYNC_SIM_SEED overridable) — pure
+datascript-level, no real networking. Also fixed en route: switch-create
+guard (deps-cache restore already contains the switch; `opam switch list`
+probe + CR stripping).
