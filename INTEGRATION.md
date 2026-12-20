@@ -485,3 +485,30 @@ opam-build-logs` and check whether zarith/mirage-crypto/eio progressed.
    conf-gmp blocked it. THE key oracle in the superset run.
 8. CI now echoes c_compiler/ccomp_type/ocamlc_cflags before deps install —
    verify the full-path c_compiler theory from run output directly.
+
+## Round 7 findings (2026-12-20, run 50584515300 postmortem)
+
+RESUME POINT: run 50590076848 in flight — carries eio write fix + probe
+replication diagnostics. On failure read job log: the "probe compile via
+cmd.exe" block at deps-step start shows the configurator probe's REAL error.
+
+1. BIG WIN: zarith/melange/datascript/tls-chain/mirage-crypto-pk deps all
+   INSTALLED. zarith-under-clang-cl question answered: YES it compiles.
+   Failure set reduced to exactly 2 packages: eio + mirage-crypto.
+2. c_compiler=BARE "clang-cl" — the full-path spaces theory was WRONG
+   (quoting patch in dune fork 0f08999 is a harmless no-op, keep it).
+   How dune proper resolves the full path while c_compiler is bare: unknown,
+   but dune compiles fine — only configurator probes fail.
+3. eio error count reduced to exactly 1: fork_action.c write@52 undeclared.
+   FIXED in fork commit 712c17e (io.h + #define write _write). All other
+   posix calls in the file verified guarded or compiling. dllimport
+   redeclaration warnings on caml_unix_error/caml_uerror are HARMLESS
+   warnings (not errors) — OCaml 5.5 unixsupport.h drift, cosmetic.
+4. mirage-crypto cfg.exe failure root cause STILL UNKNOWN. Eliminated:
+   compiler-path spaces, Filename.quote win32 correctness (line 145 of
+   filename.ml has proper win32 quoting), PATH resolution (ocaml-env-msvcarm64
+   reconstitutes vcvars env in opam exec). CI now replicates the probe
+   compile verbatim (cmd.exe, -I stdlib, -Fo, -c) and prints real stderr.
+5. OPTIMIZATION BACKLOG: deps cache never saves on failure → every iteration
+   recompiles everything (~50min). Consider rolling-key partial-cache scheme.
+   Retry loop within a run IS incremental (installed packages persist).
