@@ -595,3 +595,11 @@ FIX: dual-pin — dune-configurator.3.24.2 tarball-pinned to the same SHA
 7502972ca (tarball avoids same-repo git-cache races). RESUME: run 50622968425.
 WATCH: dune tarball pins may hit dune-subst watermark failure (alcotest
 trap) — if so, convert dune-configurator to git+ pin instead.
+
+## Round 14
+
+CONFIRMED: dune monorepo uses %%VERSION%% watermarks — tarball pins die at
+`dune subst` (bench.yml.in reference). dune-configurator pin converted to
+git+ same-SHA. Risk note: two same-repo git pins (dune+dune-configurator),
+mitigated by sequential pin-adds + OPAMJOBS=1 + warm cache sharing one clone.
+RESUME: run 50632573648. Deps green → db-worker + 6 tests = phase-1 done.
