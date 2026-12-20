@@ -5,6 +5,8 @@ description:
 maintainer: "logseq"
 homepage: "http://gmplib.org/"
 license: "GPL-1.0-or-later"
-build: [["sh" "-exc" "$(ocamlc -config-var c_compiler) -nologo -c test.c"]]
+build: [
+  ["sh" "-exc" "cp /cygdrive/d/opamroot/arm64/lib/ocaml/gmp.h . && $(ocamlc -config-var c_compiler) -nologo -c test.c"]
+]
 depends: ["host-arch-arm64" ]
 flags: conf
