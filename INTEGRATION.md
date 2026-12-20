@@ -680,3 +680,12 @@ Run 50653098829: **mirage-crypto-ec INSTALLED** — clang-cl fiat 64-bit path
 RESUME: run 50658687496 — if green, deps fully green -> db-worker build +
 native tests in-run. After deps green: switch+deps caches make iterations
 fast; then phase-2 (win-arm64-host.yml uncommitted draft in worktree).
+
+## Optimization backlog (post-phase-1)
+
+- Switch cache eviction: main repo cache pressure keeps evicting the arm64
+  switch (~1h rebuild each time). Consider archiving the built compiler
+  switch tarball as a GitHub RELEASE ASSET (not subject to cache eviction)
+  with download+untar restore logic.
+- vcpkg gmp: consider arm64-windows-static-md triplet to kill gmp.dll
+  runtime dependency (needs one 25min rebuild).
