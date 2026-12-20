@@ -648,3 +648,15 @@ alcotest, melange, tls chain — everything except exactly two:
 RESUME: run 50651918818 (eio branch pin staleness — watch for which eio
 commit lands; if stale, convert to SHA pin). If both green -> deps fully
 green -> db-worker build + 6 native tests in same run = phase-1 finish.
+
+## Round 16b — CRITICAL pin topology lesson (2026-12-20)
+
+`opam pin add eio.1.7` pins ONLY the eio package — sibling packages in the
+same repo (eio_windows, eio_main, eio_posix, eio_linux) still resolve from
+upstream opam-repository. The eio_windows MSVC fixes in the fork were never
+reaching CI for this reason — every eio_windows failure so far was the
+UPSTREAM 1.7 release. FIX: tarball pin eio_windows.1.7 at SHA 163dcd9b
+(added in install-opam-deps.sh). eio_main/eio_posix need no patches
+(eio_posix doesn't build on win32; eio_main is pure OCaml).
+RESUME: run 50653098829 — validates mirage-crypto-ec clang-cl fiat 64-bit
+path + genuinely-forked eio_windows probe/stubs for the first time.
