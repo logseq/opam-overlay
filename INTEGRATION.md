@@ -553,3 +553,18 @@ CRITICAL new facts:
    and the retry loop burned out. Fixed with subshell — don't reintroduce.
 3. Deps failure set before that was exactly {eio, mirage-crypto}; zarith,
    melange, datascript, tls-chain, alcotest all INSTALLED and confirmed.
+
+## Round 10 — mirage-crypto/eio_windows ROOT CAUSE SOLVED (2026-12-20)
+
+RESUME POINT: run 50594794085 RERUN in flight with dune fork 7502972.
+
+THE root cause, proven by eio_windows probe stderr: configurator appends
+t.c_libraries (ws2_32/ole32/uuid/advapi32/shell32 .lib) to compile-only -c
+probe commands; clang-cl treats .lib as inputs and hard-errors "cannot
+specify -Fo when compiling multiple source files". FIXED in dune fork commit
+7502972 (c_libraries dropped from compile_c_prog; kept in compile_and_link).
+Same failure hit mirage-crypto + eio_windows — one fix covers both.
+eio.1.7 core CONFIRMED COMPILED (712c17e write fix) — absent from failures.
+Failure set was down to exactly {eio_windows, mirage-crypto}, both same cause.
+If rerun is green through deps: db-worker build + 6 native tests follow in
+the same workflow automatically = phase-1 done. Then phase-2 host.
