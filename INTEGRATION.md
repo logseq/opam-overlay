@@ -689,3 +689,17 @@ fast; then phase-2 (win-arm64-host.yml uncommitted draft in worktree).
   with download+untar restore logic.
 - vcpkg gmp: consider arm64-windows-static-md triplet to kill gmp.dll
   runtime dependency (needs one 25min rebuild).
+
+## Round 18 — ca-certs-nss GREEN, one package left (2026-12-20)
+
+Run 50658687496: ca-certs-nss INSTALLED (gmp.dll staging works). Entire dep
+cone green except eio_windows. Its remaining errors (from fork tarball
+2e791d9 — pin chain verified working):
+- ssize_t undeclared (MSVC lacks it; SSIZE_T typedef added)
+- SYMLINK_FLAG_RELATIVE missing (winnt.h gate; local #define 0x1)
+- NtSetInformationFile undeclared (winternl.h omits it; local prototype)
+- FileRenameInformation/Ex missing (winternl enum truncated; values 10/65
+  stable ABI per phnt, added as typed macros AFTER includes — careful:
+  enum members are NOT #ifndef-detectable, and defining macros before
+  headers would corrupt the enum declarations themselves)
+FIX: eio fork 1abd3ff2, pin bumped. RESUME: run 50668975343.
