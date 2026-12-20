@@ -731,3 +731,18 @@ randomized simulation test (DB_SYNC_SIM_SEED overridable) — pure
 datascript-level, no real networking. Also fixed en route: switch-create
 guard (deps-cache restore already contains the switch; `opam switch list`
 probe + CR stripping).
+
+## Round 21 — test infrastructure lessons (2026-12-20)
+
+CRITICAL CI LESSON: `dune runtest ... | tail -N` is a deadlock trap — when
+timeout kills dune, orphan grandchildren inherit the pipe and tail never
+sees EOF. The cancelled run captured ZERO output in 15 minutes. REDESIGN:
+per-test isolated execution, file-redirected output, `timeout -k 10 300`
+each, failures summarized. In install-opam-deps.sh land everything green.
+KEY EVIDENCE: test_db_sync_sim_native crashes within ~30s of start
+(deterministic, not a hang) — uncaught exception escapes alcotest runner;
+exception message was truncated by tail window. Chaos sims are pure-logic
+(no Unix usage in test sources) — suspicion falls on datascript-ocaml or
+sqlite layer platform behavior.
+RESUME: run 50685495849 — per-test output will name the exact failing test
+case and full exception. If green -> phase-1 COMPLETE.
