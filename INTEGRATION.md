@@ -378,3 +378,28 @@ The existing x64 Windows flow is entirely MinGW-based; the arm64 port is MSVC
   runner. ACTION WHEN IT COMPLETES: cache D:/vcpkg-installed between
   runs (add a cache layer keyed on the gmp version) or copy artifacts to
   a stable prefix; do not rebuild every run.
+
+## vcpkg gmp: BUILD SUCCESS (2026-12-20T00:15Z)
+
+- The probe step succeeded in run 50553434068: vcpkg can build gmp for
+  arm64-windows. Artifacts land under D:/vcpkg-installed/arm64-windows/
+  (standard vcpkg layout: include/gmp.h, lib/gmp.lib). The deps install
+  in that run still fails at the solver — expected, the overlay conf
+  packages do not exist yet. NEXT SESSION TODO in order:
+  1. Verify artifact filenames in the probe step output (the find output
+     did not reach the log — inspect step output or add ls -la).
+  2. Write overlay conf-gmp + conf-gmp-powm-sec arm64 variants (drop
+     host-arch-x86_64, trivial existence-check build — real validation
+     happens when zarith compiles).
+  3. CRITICAL UNANSWERED: zarith on MSVC — upstream zarith has only ever
+     built via mingw. Investigate zarith's configure/dune: how it probes
+     gmp (-lgmp via flexlink) and whether its C stubs compile under
+     clang-cl at all. If zarith-msvc is infeasible, alternatives:
+     (a) fork-patch zarith, (b) overlay a zarith shim built on gmp API
+         (the zarith API surface mirage-crypto-pk uses is small: Z type
+         arithmetic — check actual usage — large task either way),
+     (c) patch mirage-crypto-pk to a pure-OCaml bignum backend (num is
+         already in the cone!).
+  4. Cache vcpkg artifacts — the build is ~25min emulated.
+- Deps install otherwise READY: all other cone members compile-audited
+  or proven on arm64 already.
