@@ -437,3 +437,17 @@ overlay conf packages satisfy the solver. Remaining build failures:
    drift — inspect how the decls differ and guard. NOT arm64-specific.
 4. vcpkg gmp still rebuilt each run (~25min) — add cache layer NOW:
    key on gmp version, path D:/vcpkg-installed.
+
+## eio+alcotest forks landed (2026-12-20T04:30Z)
+
+- eio unix stubs turned out mostly win32-ported UPSTREAM already
+  (runtime invalid_argument/EOPNOTSUPP degradation); the only blockers
+  were unguarded unistd.h/dirent.h/sys/param.h includes. Fork:
+  logseq/eio branch msvc-shims-1.7 commit 07c9bfca49a2 — include guards
+  only. Pinned as eio.1.7 git pin (single-repo, no race). eio_windows
+  uses the upstream opam release (pure OCaml, already audited clean).
+- alcotest MUST use git pin not tarball: dune subst fails without VCS
+  metadata on %%VERSION%% watermarks. Tarball pins remain correct for
+  multi-same-repo pins only (they carry no such watermark use... verify
+  if any other tarball-pinned package uses dune subst!).
+- pty.c already compiles on win32 (warning only, dllimport redeclare).
