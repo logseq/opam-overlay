@@ -531,3 +531,25 @@ diagnostics. ON COMPLETION:
 5. After deps green: db-worker build + 6 native tests run automatically in
    the same workflow. Then phase-2: win-arm64-host.yml draft is in the
    logseq-arm64 worktree (uncommitted) + SDL3/libwebp scripts committed.
+
+## Round 9 state (2026-12-20 ~07:15 UTC)
+
+RESUME POINT: run 50594794085 in flight. Carries: eio write fix (712c17e),
+fixed probe diagnostics, opam-env clang-cl resolution probe. Caches warm
+again (switch rebuilt+saved in 50590076848).
+
+CRITICAL new facts:
+1. Configurator probe compile SUCCEEDS verbatim in the workflow step env
+   (PROBE-CMD-RC=0, obj exists): bare clang-cl + -I stdlib + -Fo + cmd.exe
+   all fine. mirage-crypto failure therefore comes from the OPAM BUILD ENV
+   difference, not compile mechanics. Leading suspect: clang-cl not on PATH
+   inside opam builds (ocaml-env-msvcarm64 setenv capture broken for VS2026
+   arm64?) while dune proper somehow resolves the full path (mechanism
+   unknown — possibly bytecomp_c_compiler differs from c_compiler; verify
+   both vars next round). The new diagnostic prints `which clang-cl` inside
+   `opam exec` — decisive.
+2. ROUND 50590076848 WAS SELF-INFLICTED: probe diagnostic `cd` never
+   restored, so `sh scripts/install-opam-deps.sh` resolved in the wrong cwd
+   and the retry loop burned out. Fixed with subshell — don't reintroduce.
+3. Deps failure set before that was exactly {eio, mirage-crypto}; zarith,
+   melange, datascript, tls-chain, alcotest all INSTALLED and confirmed.
