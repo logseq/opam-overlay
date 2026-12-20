@@ -746,3 +746,26 @@ exception message was truncated by tail window. Chaos sims are pure-logic
 sqlite layer platform behavior.
 RESUME: run 50685495849 — per-test output will name the exact failing test
 case and full exception. If green -> phase-1 COMPLETE.
+
+## Round 22 — cache-key architecture flaw found (2026-12-20)
+
+ROOT-CAUSE CLASS BUG: deps cache fixed key + `if: cache-hit != 'true'`
+skip conditions on pin/install steps = **pin updates never execute** once
+any cache exists. Restored switch silently carries stale pins. Symptoms:
+patched alcotest (dup degradation) never entered the build — same error at
+same line number across runs. FIX: key includes
+hashFiles(install-opam-deps.sh); restore-keys for warm partial hits (exact
+hits skip everything fast, partial hits still run pin+install because
+cache-hit is only set on exact match).
+TEST STATUS MAP (run 50687498304, pre-degradation):
+- PASS rc=0: create_graph, db_sqlite, export, search (+2 more)
+- rc=125 alcotest infra crash: Unix.dup EBADF in redirect_std_outputs —
+  DuplicateHandle fails on stdout's handle (ERROR_INVALID_HANDLE) — root
+  mechanism unknown, NOT obviously arch-specific (MSVC-first-port zone,
+  mingw CI never exercises it). alcotest fork e5f9422 degrades gracefully.
+- rc=124: sync_sim TIMEOUT (>5min) — long-running chaos test, may be legit
+- rc=1: test_build/publishing — possibly cascade of broken redirection
+  state, re-evaluate after degradation lands.
+RESUME: run 50692757885 — first run where the patched alcotest actually
+builds. Watch: rc=125 exes should now run tests properly; remaining
+failures will be genuine test-level Windows issues.
