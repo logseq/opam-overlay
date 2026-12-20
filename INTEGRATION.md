@@ -451,3 +451,37 @@ overlay conf packages satisfy the solver. Remaining build failures:
   multi-same-repo pins only (they carry no such watermark use... verify
   if any other tarball-pinned package uses dune subst!).
 - pty.c already compiles on win32 (warning only, dllimport redeclare).
+
+## Round 6 findings (2026-12-20, run 50579676577/50580039951 postmortem)
+
+RESUME POINT: run 50584515300 is the superset validation run carrying ALL
+fixes below. If it fails, download artifacts `gh run download <id> -n
+opam-build-logs` and check whether zarith/mirage-crypto/eio progressed.
+
+1. alcotest fork CONFIRMED installed (logseq/alcotest-1#msvc-shims-1.10.2).
+2. conf-gmp probe failed on missing test.c: the zero-byte files/test.c never
+   materialised in the build dir, and clang-cl does not search cwd for
+   angle-bracket includes anyway. FIXED: overlay now generates test.c inline
+   in the build command with a quoted include (overlay commit 0cc4729).
+3. mirage-crypto cfg.exe "failed to compile program": root cause hypothesis
+   = dune-configurator builds probe compile shell commands with c_compiler
+   UNQUOTED; MSVC ocamlc bakes c_compiler as a full path under
+   C:\Program Files → spaces split the command. FIXED in dune fork commit
+   0f08999 (quote_prog_if_file: quote only when whole string is an existing
+   file → no embedded-flags regression). NOTE: configurator appends
+   ocamlc_cflags AFTER c_compiler, quoting applies to the bare compiler only.
+   If still failing, next suspect: t.c_libraries .lib args on a -c compile.
+4. mirage-crypto arch detection is SAFE on arm64: __aarch64__ switch is
+   tested before _WIN64 in cfg.ml, so no x86 accel flags leak in.
+5. eio fork include guards work, but fork_action.c action_dups called
+   dup/dup2 unguarded (posix names absent in MSVC). FIXED: whole body
+   degrades to ENOSYS on _WIN32 (fork commit c8c70b6), matching upstream's
+   own degradation pattern. eio_unix_signal.c verified already clean.
+6. db-worker own stubs audited CLEAN: node_process_stubs.c already win32
+   ported, secret_store_stubs.c pthread confined to __linux__ block,
+   file_stat_stubs.c trivial. No expected C-compile blockers in db-worker
+   itself; vendored sqlite links fully static.
+7. zarith compile under clang-cl remains UNTESTED — it never built because
+   conf-gmp blocked it. THE key oracle in the superset run.
+8. CI now echoes c_compiler/ccomp_type/ocamlc_cflags before deps install —
+   verify the full-path c_compiler theory from run output directly.
