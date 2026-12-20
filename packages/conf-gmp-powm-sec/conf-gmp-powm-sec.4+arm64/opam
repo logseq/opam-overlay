@@ -1,0 +1,10 @@
+opam-version: "2.0"
+synopsis: "arm64 MSVC variant: gmp present via the vcpkg arm64 build"
+description:
+  "Shadow of the upstream conf package for aarch64-pc-windows. The upstream win32 path hard-requires mingw and x86; on arm64 the gmp headers and import library are supplied by the CI vcpkg build and staged into the switch."
+maintainer: "logseq"
+homepage: "http://gmplib.org/"
+license: "GPL-1.0-or-later"
+build: [["sh" "-exc" "$(ocamlc -config-var c_compiler) -nologo -c test.c"]]
+depends: ["host-arch-arm64" "conf-gmp"]
+flags: conf
