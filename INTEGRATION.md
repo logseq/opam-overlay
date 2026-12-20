@@ -512,3 +512,22 @@ cmd.exe" block at deps-step start shows the configurator probe's REAL error.
 5. OPTIMIZATION BACKLOG: deps cache never saves on failure → every iteration
    recompiles everything (~50min). Consider rolling-key partial-cache scheme.
    Retry loop within a run IS incremental (installed packages persist).
+
+## Round 8 state (2026-12-20 ~06:40 UTC)
+
+RESUME POINT: run 50590076848 in flight — SWITCH COLD REBUILD in progress
+because the switch cache evicted (logseq main repo CI pressure on the 10GB
+cache quota — key is static win-arm64-opam-<ver>-v1, NOT workflow-hash keyed,
+so eviction is environmental). Expect 1-2h compiler rebuild + ~50min deps.
+The run carries: eio write fix (712c17e) + configurator probe replication
+diagnostics. ON COMPLETION:
+1. Read the job log probe block ("probe compile via cmd.exe") — it shows the
+   mirage-crypto configurator probe's REAL stderr. That output is the key to
+   the last unknown root cause.
+2. Check whether eio.1.7 now compiles (712c17e in pin).
+3. Failure set was exactly {eio, mirage-crypto}; everything else installed.
+4. If only mirage-crypto remains: probe stderr → root cause → likely fixes:
+   (a) dune fork configurator patch, (b) env tweak in deps step.
+5. After deps green: db-worker build + 6 native tests run automatically in
+   the same workflow. Then phase-2: win-arm64-host.yml draft is in the
+   logseq-arm64 worktree (uncommitted) + SDL3/libwebp scripts committed.
