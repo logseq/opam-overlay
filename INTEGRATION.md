@@ -625,3 +625,26 @@ first-port issues found and fixed this round:
 RESUME: run 50646061296. Failure set was exactly {mirage-crypto,
 eio_windows}, both patched. Next expected unknowns: GNU asm acceptance,
 /WX escalation, then db-worker build+tests = phase-1.
+
+## Round 16 — mirage-crypto core PASSED, ec/eio_windows dissected (2026-12-20)
+
+PROVEN GREEN in run 50646061296: mirage-crypto core+rng+pk, zarith, eio,
+alcotest, melange, tls chain — everything except exactly two:
+1. mirage-crypto-ec: `!defined(_MSC_VER)` guards pushed clang-cl onto the
+   32-bit fiat path whose generated tables #error under ARCH_64BIT (always
+   defined on win64). clang-cl DOES support unsigned __int128 on aarch64.
+   FIX: mc-fork cf6d1acf — 7 stubs files now use
+   `(!defined(_MSC_VER) || defined(__clang__))`. RESIDUAL RISK: fiat headers
+   contain empty `__asm__` GNU barriers — clang-cl parses GNU asm (proven
+   by hresetintrin parsing evidence) but first real test is this run.
+   NOTE: artifact .out files live in D:\opamroot\log\ — full untruncated
+   compiler output (opam truncates terminal report with [...]).
+2. eio_windows: configurator probe missed windows.h/ntstatus.h — GENERIC_READ
+   (winnt.h) and STATUS_CONTROL_C_EXIT (ntstatus.h) undeclared. FIX: eio fork
+   163dcd9 — probe includes now [windows.h; winternl.h; ntstatus.h], ntdef.h
+   dropped. winternl.h+windows.h coexist fine in this SDK (only ntdef.h was
+   conflicting). /WX theory DEAD — warn flags only apply in dune dev profile,
+   opam builds use release (proven: warnings stayed warnings).
+RESUME: run 50651918818 (eio branch pin staleness — watch for which eio
+commit lands; if stale, convert to SHA pin). If both green -> deps fully
+green -> db-worker build + 6 native tests in same run = phase-1 finish.
