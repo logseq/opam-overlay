@@ -660,3 +660,23 @@ UPSTREAM 1.7 release. FIX: tarball pin eio_windows.1.7 at SHA 163dcd9b
 (eio_posix doesn't build on win32; eio_main is pure OCaml).
 RESUME: run 50653098829 — validates mirage-crypto-ec clang-cl fiat 64-bit
 path + genuinely-forked eio_windows probe/stubs for the first time.
+
+## Round 17 — near-total victory, two runtime-class issues (2026-12-20)
+
+Run 50653098829: **mirage-crypto-ec INSTALLED** — clang-cl fiat 64-bit path
++ GNU asm barriers all work. Failure set down to exactly 2, both diagnosed:
+1. ca-certs-nss: extract_from_certdata.exe exit 0xc0000135 (DLL not found).
+   ROOT: vcpkg arm64-windows builds gmp SHARED — gmp.lib is only 124KB =
+   import lib. zarith-linked exes (ca-certs-nss -> x509 -> mc-pk -> zarith)
+   need gmp.dll at runtime. FIX: copy gmp*.dll into <switch>/bin (on PATH in
+   opam build env + opam exec). FUTURE: consider arm64-windows-static-md
+   triplet (static lib, dynamic CRT matching OCaml /MD) to kill the DLL
+   dependency entirely — needs 25min rebuild, not yet done.
+2. eio_windows: REPARSE_DATA_BUFFER is a DRIVER-header type (ntifs.h);
+   user-mode winnt.h only has REPARSE_GUID_DATA_BUFFER which lacks the
+   MountPoint/SymbolicLink members. mingw-w64 exposes it as an extension —
+   classic mingw/MSVC divergence. FIX: eio fork 2e791d9 — struct defined
+   locally (stable FSCTL ABI) + #define alias. Pin bumped.
+RESUME: run 50658687496 — if green, deps fully green -> db-worker build +
+native tests in-run. After deps green: switch+deps caches make iterations
+fast; then phase-2 (win-arm64-host.yml uncommitted draft in worktree).
