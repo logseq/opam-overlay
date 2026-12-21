@@ -869,3 +869,141 @@ Fix pushed (Download opam step copied from native). New host run flying. NOTE: e
 a duplicate native run — cancel them, evidence run 50717404632 is authoritative for tail-300 data.
 RESUME: 1) harvest gp-exporter details + sim freeze point from 50717404632 logs (tail-300),
 2) iterate host build failures, 3) sim deadlock deep-dive (eio_windows event loop).
+
+## round-26 EVIDENCE HARVEST (runs terminated ~04:00, harvested 07:26 UTC)
+
+### gp-exporter/db failures (test_db_native, run 50717404632):
+ASSERT ->new-properties case 3
+ASSERT ->new-properties case 4
+ASSERT ->new-properties case 5
+ASSERT ->new-properties case 6
+  [OK]          gp-property                       0   test->new-properties.
+ASSERT non-blank case 0
+ASSERT non-blank case 1
+ASSERT non-blank case 2
+ASSERT non-blank case 3
+ASSERT blank case 0
+ASSERT blank case 1
+ASSERT invalid case 0
+ASSERT invalid case 1
+ASSERT invalid case 2
+ASSERT invalid case 3
+ASSERT invalid case 4
+  [OK]          gp-property                       1   test-remove-properties.
+┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ [FAIL]        db-listener                       3   db-listener-builds-one-render-delta-for-origin-and-broadcast...  │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+File "test/native/test_db_listener_native.ml", line 366, character 18:
+FAIL no forbidden keys
+   Expected: `true'
+   Received: `false'
+Raised at Alcotest_engine__Test.check in file "src/alcotest-engine/test.ml", lines 197-207, characters 4-19
+Called from Dune__exe__Test_db_listener_native.test_builds_one_delta.(fun) in file "test/native/test_db_listener_native.ml", lines 366-369, characters 18-33
+Called from Stdlib__Fun.protect in file "fun.ml", line 34, characters 8-15
+Re-raised at Stdlib__Fun.protect in file "fun.ml", line 39, characters 6-52
+Called from Stdlib__Fun.protect in file "fun.ml", line 34, characters 8-15
+Re-raised at Stdlib__Fun.protect in file "fun.ml", line 39, characters 6-52
+Called from Alcotest_engine__Core.Make.protect_test.(fun) in file "src/alcotest-engine/core.ml", line 414, characters 17-23
+Called from Alcotest_engine__Monad.Identity.catch in file "src/alcotest-engine/monad.ml", line 24, characters 31-35
+ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ [FAIL]        gp-exporter                      34   import-linked-file-pdf-annotations.                              │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+File "test/native/test_gp_exporter_native.ml", line 2532, character 14:
+block not found: Linked Paper
+Raised at Stdlib.failwith in file "stdlib.ml", line 29, characters 17-33
+Called from Dune__exe__Test_gp_exporter_native.test_import_linked_file_pdf_annotations in file "test/native/test_gp_exporter_native.ml", line 2532, characters 14-46
+Called from Alcotest_engine__Core.Make.protect_test.(fun) in file "src/alcotest-engine/core.ml", line 414, characters 17-23
+Called from Alcotest_engine__Monad.Identity.catch in file "src/alcotest-engine/monad.ml", line 24, characters 31-35
+ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ [FAIL]        gp-exporter                      35   import-linked-file-pdf-annotations-with-uppercase-extension.     │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+File "test/native/test_gp_exporter_native.ml", line 2603, character 14:
+block not found: Linked Paper
+Raised at Stdlib.failwith in file "stdlib.ml", line 29, characters 17-33
+Called from Dune__exe__Test_gp_exporter_native.test_import_linked_file_pdf_annotations_with_ in file "test/native/test_gp_exporter_native.ml", line 2603, characters 14-46
+Called from Alcotest_engine__Core.Make.protect_test.(fun) in file "src/alcotest-engine/core.ml", line 414, characters 17-23
+Called from Alcotest_engine__Monad.Identity.catch in file "src/alcotest-engine/monad.ml", line 24, characters 31-35
+ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ [FAIL]        gp-exporter                      36   import-linked-pdf-annotations-with-missing-attributes-withou...  │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+File "test/native/test_gp_exporter_native.ml", line 2657, character 14:
+block not found: Sparse Paper
+Raised at Stdlib.failwith in file "stdlib.ml", line 29, characters 17-33
+Called from Dune__exe__Test_gp_exporter_native.test_import_linked_pdf_annotations_with_missi in file "test/native/test_gp_exporter_native.ml", line 2657, characters 14-46
+
+### sim freeze point:
+ASSERT child still attached
+ASSERT child still attached
+ASSERT live block
+ASSERT A 52222222-2222-2222-2222-222222222222
+ASSERT live block
+ASSERT B 52222222-2222-2222-2222-222222222222
+ASSERT live block
+ASSERT server 52222222-2222-2222-2222-222222222222
+ASSERT outbox drained
+ASSERT retained writes
+ASSERT recoverable forward and reverse data
+ASSERT recoverable forward and reverse data
+  [OK]          history-interleavings        203   edit publish pull undo redo undo redo.
+ASSERT pending queue drained
+ASSERT verbatim own echoes triggered no pending replay
+ASSERT all burst blocks present in order
+  [OK]          db-sync-sim                    0   rapid-enter-burst-rebuild-cost.
+ASSERT seq-a = seq-b
+ASSERT seq-a <> seq-c
+  [OK]          db-sync-sim                    1   rng-uuid-deterministic-test.
+[db-sync-sim-repro] seed=7 history=1 extra={:type :invalid-tx :errors ("missing required key: block/page")}
+[db-sync-sim-history] 0 {:type :op :op :create-page}
+ASSERT repro payload
+  [OK]          db-sync-sim                    2   invalid-tx-repro-callback-test.
+ASSERT sync-loop returned
+  [OK]          db-sync-sim                    3   sync-loop-all-offline-no-error-test.
+ASSERT client-b shares base page uuid
+ASSERT client-b base page is a page
+ASSERT client-b base page not deleted
+  [OK]          db-sync-sim                    4   two-clients-initial-sync-keeps-shared-base-page-test.
+ASSERT deleted block not in active uuids
+ASSERT deleted block not in block-attr-map
+  [OK]          db-sync-sim                    5   recycled-entities-are-excluded-from-sim-comparison-test.
+ASSERT pending txs exist before sync
+ASSERT sync-client! returns true
+ASSERT pending txs empty after sync
+ASSERT server t == local-tx
+ASSERT server has the synced block
+  [OK]          db-sync-sim                    6   uploaded-pending-txs-are-cleared-in-sim-test.
+=== RUN test_db_view_native
+
+### host SDL3 failure (run 50719436821):
+  path: D:\opamroot\arm64\.opam-switch\build\*\log
+host	UNKNOWN STEP	
+  if-no-files-found: ignore
+  compression-level: 0
+  overwrite: false
+  include-hidden-files: false
+env:
+  OCAML_VERSION: 5.5.2
+  OPAMROOT: D:\opamroot
+  OPAMSWITCH: arm64
+##[endgroup]
+(node:8660) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+No files were found with the provided path: D:\opamroot\arm64\.opam-switch\build\*\log. No artifacts will be uploaded.
+Post job cleanup.
+[command]"C:\Program Files\Git\bin\git.exe" version
+git version 2.56.1.windows.2
+Temporarily overriding HOME='D:\a\_temp\78f8c58d-0147-4c88-bf1f-81619bfe3a7a' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\logseq\logseq
+[command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+[command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+[command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+[command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+[command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/cache/save@v4, actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
