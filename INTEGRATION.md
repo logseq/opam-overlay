@@ -1078,3 +1078,61 @@ Cleaning up orphan processes
 - Local full `gp-exporter` group passes on macOS after the canonical file URL harness fix (run `RQJLFU99`, rc=0). This is not a Windows validation yet, but rules out a POSIX regression.
 - Active validation runs at this checkpoint: native `50783485577` and manually dispatched host `50783675143`, both on `930ba04319`. Push-triggered duplicate host `50783485571` was cancelled. The old cold-cache native run `50767821626` was cancelled after deps cache save because it lacked the sim and db-listener fixes and would have burned up to 30 minutes in the known slow outbox path.
 - Newly confirmed host-chain risk: the MSVC ARM64 compiler reports `system=win64` (logseq/ocaml configure maps `aarch64-pc-windows` to `arch=arm64; system=win64`). LUI's Windows library dune rules only match `mingw*|cygwin*` when emitting c_library_flags, so system libraries such as user32/shell32/gdi32/uiautomationcore/dwrite may be omitted on MSVC win64. Logseq `ocaml_host` already contributes some Windows libs (`ole32`, `oleaut32`, `uuid`, `comctl32`, `mfuuid`, `advapi32`) but not the full union. Validate empirically before patching; likely fixes are either upstream LUI win32/win64 c_library_flags or explicit host link flags.
+
+## round 28 checkpoint — host dependency chain advances (2026-12-21T11:55Z)
+
+Logseq branch `win-arm64-native` is now pushed through `beb9b8fea3`.
+
+Validated host progress:
+- SDL3 arm64 now builds successfully with clang-cl (`31a89ba7cd` validated).
+- libwebp arm64 initially failed because upstream CMake treats only cl.exe as
+  MSVC; clang-cl fell into the GNU SIMD flag table and received unsupported
+  `-mfpu=neon` for `aarch64-pc-windows-msvc`. Fixed by patching the extracted
+  CMake test to treat every MSVC-driver compiler as MSVC (`5138eb4447`).
+- libwebp then built and installed successfully: static libs, pc files, NEON
+  objects all completed in host run 50785791777.
+
+Round-28 fixes just pushed:
+- `73d32d1dc8` fixes Cygwin pkg-config integration. The prior host failure in
+  `Install UI dependencies` was silent because `pkg-config --exists sdl3` saw a
+  Windows `D:/...` path plus semicolon-separated PKG_CONFIG_PATH. Cygwin
+  pkgconf needs `/cygdrive/...` paths and colon separators. The install script
+  now diagnoses missing sdl3 instead of exiting silently; build.py uses the
+  same conversion for its generated environment.
+- opam-overlay `59bf176` adds `conf-libffi.2.0.0+arm64`, shadowing the upstream
+  x86/mingw-only conf package. This is anticipatory but high-confidence: LUI's
+  ocaml-sdl3 depends on ctypes-foreign, which hard-requires libffi.
+- `beb9b8fea3` adds a host vcpkg libffi build/cache layer at
+  `D:\vcpkg-libffi`, stages `ffi.h`, `ffitarget.h`, `*ffi*.lib` into the arm64
+  switch and `*ffi*.dll` into switch bin, and adds the vcpkg pkgconfig dir to
+  the UI dependency install step.
+- `4236e976c4` fixes another Windows sim slowdown: history-preservation used a
+  file-backed client_ops sqlite even though the fixture never restarts and the
+  cljs contract uses `:memory:`. It now queries the in-memory queue directly.
+  The native CI runner also splits test_db_sync_sim_native into the four real
+  Alcotest suites (`history-properties`, `history-preservation`,
+  `history-interleavings`, `db-sync-sim`) so one monolithic timeout cannot hide
+  which contract is slow. Local macOS evidence: interleavings suite green,
+  204 tests in 6.2s after the memory fix; full local binary previously green,
+  590 tests.
+
+Run state at checkpoint:
+- Native validation run `50806512404` (sha `4236e976c4`) is in progress.
+  The redundant native run on `beb9b8fea3` was cancelled because that later
+  commit only changes host CI.
+- Host run `50806983453` (sha `beb9b8fea3`) is in progress and includes the
+  libffi vcpkg probe. First libffi build may be slow; cache key is
+  `vcpkg-libffi-arm64-v1`.
+
+Known next host risk:
+- LUI Windows dune fragments mostly match `mingw*|cygwin*`, but OCaml on
+  aarch64-pc-windows reports `system=win64`. Their c_libs.sexp may therefore be
+  empty. The final host link already has ole32/oleaut32/uuid/comctl32/mfuuid/
+  advapi32, but probably still needs `-luser32 -lshell32 -lgdi32
+  -luiautomationcore -ldwrite`. Prefer empirical unresolved-symbol evidence;
+  the least invasive fix is adding those system libs to the final
+  `deps/ui/ocaml_host` Windows link flags rather than editing LUI upstream in
+  the dependency pin.
+- ctypes/libffi packaging is not finished yet: once the host executable links,
+  inspect the actual DLL name under vcpkg bin and copy it into the packaged
+  `bin/` beside the executable, plus the libffi MIT license.
