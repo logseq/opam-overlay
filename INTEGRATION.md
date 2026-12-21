@@ -1064,3 +1064,4 @@ Cleaning up orphan processes
     - `build.py` now branches Windows runtime packaging by the OCaml compiler target (`ocamlc -config-var architecture`): MSVC arm64 copies `gmp*.dll` from the arm64 switch and skips x64 MinGW DLLs/strip; x64 keeps the old MinGW path.
 - Local full `db-sync-sim` result with `:memory:` non-restart outboxes: PASS, real 41.40s, user 25.93s, sys 8.23s.
 - Native cold-cache run `50767821626` reached `Build gmp for arm64 via vcpkg`; that step has been long-running. Do not push until deps cache save or failure.
+- Additional local unpushed commit: `5d679c970c ci(host): package arm64 windows runtimes` — `build.py` now resolves the real Windows machine architecture through `PROCESSOR_ARCHITEW6432` so x64-emulated Python on ARM64 still selects ARM64 PDFium/WebView2 payloads.
