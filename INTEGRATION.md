@@ -1065,3 +1065,16 @@ Cleaning up orphan processes
 - Local full `db-sync-sim` result with `:memory:` non-restart outboxes: PASS, real 41.40s, user 25.93s, sys 8.23s.
 - Native cold-cache run `50767821626` reached `Build gmp for arm64 via vcpkg`; that step has been long-running. Do not push until deps cache save or failure.
 - Additional local unpushed commit: `5d679c970c ci(host): package arm64 windows runtimes` — `build.py` now resolves the real Windows machine architecture through `PROCESSOR_ARCHITEW6432` so x64-emulated Python on ARM64 still selects ARM64 PDFium/WebView2 payloads.
+
+### Round-27 checkpoint 2 (2026-12-21T10:55Z)
+- Dependency-cache rebuild succeeded in native run `50767821626`: vcpkg gmp cache saved, db-worker opam deps installed, and crucially `win-arm64-opam-deps-5.5.2-89aa21db...` was saved at 10:44Z (762 MiB). The older run was then cancelled because it had been superseded; cancellation happened after the cache-save milestone.
+- Pushed the full local fix stack to `win-arm64-native` through `930ba04319`:
+  - `7145f6b006 test(db-worker): use in-memory sync outbox fixtures`
+  - `c85414bff0 ci(host): complete arm64 packaging inputs`
+  - `5d679c970c ci(host): package arm64 windows runtimes`
+  - `7ecb828281 test(db-worker): expect tx-data in render broadcasts`
+  - `930ba04319 ci(host): use clang-cl for libwebp C++ probes`
+- `7ecb828281` addresses a cross-platform stale contract test: QuickJS transaction subscriptions intentionally consume bounded `tx-data` in `sync-db-changes` payloads (commit `a02d58b95c`), while the older cljs-derived test still forbade it. The updated test validates normalized datom tuples and continues forbidding legacy renderer marker keys. Local `db-listener` group passes.
+- Local full `gp-exporter` group passes on macOS after the canonical file URL harness fix (run `RQJLFU99`, rc=0). This is not a Windows validation yet, but rules out a POSIX regression.
+- Active validation runs at this checkpoint: native `50783485577` and manually dispatched host `50783675143`, both on `930ba04319`. Push-triggered duplicate host `50783485571` was cancelled. The old cold-cache native run `50767821626` was cancelled after deps cache save because it lacked the sim and db-listener fixes and would have burned up to 30 minutes in the known slow outbox path.
+- Newly confirmed host-chain risk: the MSVC ARM64 compiler reports `system=win64` (logseq/ocaml configure maps `aarch64-pc-windows` to `arch=arm64; system=win64`). LUI's Windows library dune rules only match `mingw*|cygwin*` when emitting c_library_flags, so system libraries such as user32/shell32/gdi32/uiautomationcore/dwrite may be omitted on MSVC win64. Logseq `ocaml_host` already contributes some Windows libs (`ole32`, `oleaut32`, `uuid`, `comctl32`, `mfuuid`, `advapi32`) but not the full union. Validate empirically before patching; likely fixes are either upstream LUI win32/win64 c_library_flags or explicit host link flags.
