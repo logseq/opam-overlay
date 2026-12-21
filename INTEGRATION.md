@@ -769,3 +769,16 @@ TEST STATUS MAP (run 50687498304, pre-degradation):
 RESUME: run 50692757885 — first run where the patched alcotest actually
 builds. Watch: rc=125 exes should now run tests properly; remaining
 failures will be genuine test-level Windows issues.
+
+## Round 23 — partial-restore incoherence (2026-12-21)
+
+zarith `make install` failed: `ocamlfind: Package zarith is already
+installed (META already exists)`. MECHANISM: restore-keys partial hits
+bring back a DIFFERENT script-generation opamroot — opam's install plan
+then treats packages as fresh installs while files already exist in lib/.
+Partial restoration is inherently incoherent for opam roots (file state
+vs package database mismatch). FIX: dropped restore-keys entirely —
+exact-hash hit (skip everything, fast) or clean full rebuild (~50min,
+correct). Pin churn is low now so this is acceptable.
+RESUME: next run — full clean rebuild, then alcotest degradation patch
+FINALLY reaches tests for the first time.
