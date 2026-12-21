@@ -827,3 +827,31 @@ Workaround in flight: alcotest `-v` bypasses capture entirely.
 - test_db_sync_sim_native: PASS 84s, 590 tests — Windows 300s timeout implies HANG not
   slowness (eio_windows event loop suspect — watch verbose output freeze point)
 - test_common_native / test_build_native: PASS clean — Windows failures genuinely platform-specific
+
+## round-25 (2026-12-21 ~03:00 UTC) — 13/15 GREEN, verbose bypass total victory
+
+### Scoreboard (run 50706714003)
+PASS rc=0: build, common, create_graph, db_sqlite, db_sync, db_view, export, publishing, search, time, validate, view, db (partial)
+FAIL: test_db_native (gp-exporter pdf-annotations cases 35/36 — real assertions, details truncated at tail -15)
+FAIL: test_db_sync_sim_native rc=124 — CONFIRMED DEADLOCK: 1800s timeout vs 84s macOS baseline.
+  Freeze point unknown: tests 3-6 pass (visible in tail), hang is in later chaos-sim tests.
+  eio_windows event loop prime suspect. PRODUCT-SIGNIFICANT (not just test infra).
+
+### KEY WIN: alcotest -v eliminates entire EBADF class
+test_build/test_common/test_db_sync/test_db_view all went green — the EBADF was purely in the
+capture-redirection path. Real assertions pass on Windows for those suites.
+
+### In flight (run 50717404632, ETA ~25min w/ hot cache)
+- tail -300 capture widening — full verbose failure details for gp-exporter + sim freeze point
+- vcpkg skip when switch-cached (eviction immunity, saves 25min/run)
+
+### NEXT ACTIONS (priority order)
+1. Read gp-exporter failure details → fix (likely platform-specific fixture/path/timestamp issue)
+2. Read sim freeze point (last ASSERT before hang) → investigate eio_windows event loop.
+   Candidate areas: eio_windows io_uring-emulation completion polling, socket connect/read
+   deadlock under chaos network conditions, or missing wakeup. Compare with macOS behavior.
+   The sim exercises real client-server sync loops — a hang here likely means real db-sync
+   deadlocks on Windows in production.
+3. phase-1 done = 15/15 or documented-exception → PHASE-2 LAUNCH:
+   win-arm64-host.yml draft UNTRACKED in logseq-arm64 worktree (.github/workflows/).
+   SDL3/libwebp scripts + build.py patches ready (rounds 20-23). Review + commit + first run.
