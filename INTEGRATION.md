@@ -1007,3 +1007,12 @@ http.https://github.com/.extraheader
 [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
 Cleaning up orphan processes
 ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/cache/save@v4, actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+
+### round-26 conclusions
+- gp-exporter: `block not found: Linked Paper` (test line 2532) — PDF asset import itself fails on
+  Windows upstream of assertions (suspect: asset file copy/path/pdf-parse). Investigate what creates
+  "Linked Paper" block: likely the pdf fixture import step silently no-ops.
+- host SDL3: CMake `enable_language` fails at CMakeLists.txt:2181 — almost certainly missing MSVC
+  environment (vcvars) in win-arm64-sdl3.sh; native.yml solves this for opam via environment setup.
+  FIX: source vcvars64arm / use `vcvarsall.bat x64_arm64` or invoke cmake with -G "Visual Studio 17 2022" -A ARM64
+  inside the script, or add the MSVC environment setup step used elsewhere.
