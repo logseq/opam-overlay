@@ -855,3 +855,10 @@ capture-redirection path. Real assertions pass on Windows for those suites.
 3. phase-1 done = 15/15 or documented-exception → PHASE-2 LAUNCH:
    win-arm64-host.yml draft UNTRACKED in logseq-arm64 worktree (.github/workflows/).
    SDL3/libwebp scripts + build.py patches ready (rounds 20-23). Review + commit + first run.
+
+### round-25b: phase-2 LAUNCHED in parallel
+- host workflow committed (.github/workflows/win-arm64-host.yml), cache key hash-aligned with native
+- workflow_dispatch requires default-branch registration — TEMPORARY push trigger added (REVERT BEFORE MERGE)
+- FIRST host run 50717595747 in flight — validates SDL3/libwebp scripts + deps/ui opam deps + build.py chain
+- evidence run 50717404632 (tail-300) in flight — gp-exporter details + sim freeze point
+- watch both; dedupe native runs on each push (host trigger pushes spawn duplicate native runs)
