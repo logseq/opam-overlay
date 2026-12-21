@@ -862,3 +862,10 @@ capture-redirection path. Real assertions pass on Windows for those suites.
 - FIRST host run 50717595747 in flight — validates SDL3/libwebp scripts + deps/ui opam deps + build.py chain
 - evidence run 50717404632 (tail-300) in flight — gp-exporter details + sim freeze point
 - watch both; dedupe native runs on each push (host trigger pushes spawn duplicate native runs)
+
+### round-25c: host iteration 1 — opam missing fix pushed
+Host run 50717595747 failed fast: `opam: command not found` — host wf lacked opam install step.
+Fix pushed (Download opam step copied from native). New host run flying. NOTE: every push spawns
+a duplicate native run — cancel them, evidence run 50717404632 is authoritative for tail-300 data.
+RESUME: 1) harvest gp-exporter details + sim freeze point from 50717404632 logs (tail-300),
+2) iterate host build failures, 3) sim deadlock deep-dive (eio_windows event loop).
