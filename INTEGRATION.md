@@ -782,3 +782,33 @@ exact-hash hit (skip everything, fast) or clean full rebuild (~50min,
 correct). Pin churn is low now so this is acceptable.
 RESUME: next run — full clean rebuild, then alcotest degradation patch
 FINALLY reaches tests for the first time.
+
+## round-24 (2026-12-21 ~01:15 UTC) — TESTS EXECUTE, real failures visible
+
+### Scoreboard (run 50699878566 — deps ALL GREEN, cache saved, db-worker built)
+- PASS: test_create_graph, test_db_sqlite, test_export (+ earlier search/publishing evidence)
+- test_db_native: 5/1064 fail — gp-exporter pdf-annotation cases 35/36+ (REAL assertions, logging worked!)
+- EBADF crash in alcotest failure-logging: test_build(2/12) line 256, test_common(1/25) test_filename line 60,
+  test_db_sync line 15862, test_db_view(1/64) line 2418 — crash MASKS underlying assertion details
+- sim: rc=124 timeout at 300s (legit chaos test, needs longer)
+
+### Root cause: EBADF in captured-output writes
+alcotest redirect_std_outputs win32 path: dup probe now SUCCEEDS (patch e5f9422 active), redirection
+activates, but writes to the dup2-rewired CRT fd 1 fail EBADF. Format.formatter_of_out_channel write
+raises inside the test when first failing check logs. CRT-level dup2 rewiring broken on MSVC-arm64 —
+deeper than the dup probe. NOTE: test_db_native logged failures FINE — mechanism not universally broken,
+possibly order/state-dependent. TRUE ROOT FIX DEFERRED (post-phase-1 upstream work).
+
+### Fix in flight (commit pushed ~01:20, run triggered)
+- tests run with `-v` (verbose): bypasses capture ENTIRELY, output streams to per-test log files,
+  failure details become visible in CI logs directly
+- sim timeout 300s→1800s
+- EXPECT next run: EBADF class eliminated; real assertion failures (filename/platform semantics,
+  build properties, pdf annotations) become visible for first time; sim either passes or times out at 1800s
+
+### Next actions
+1. Read verbose failure output → fix real assertion failures (likely platform-specific expectations:
+   path separators, line endings, pdf import behavior)
+2. If assertions are genuinely unix-specific test bugs, fix TESTS not code (verify against cljs source semantics)
+3. phase-1 done when all green → phase-2: win-arm64-host.yml draft is UNTRACKED in logseq-arm64 worktree,
+   SDL3/libwebp scripts ready, build.py patches ready (see round-20..23)
