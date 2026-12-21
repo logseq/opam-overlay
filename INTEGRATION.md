@@ -1056,3 +1056,11 @@ Cleaning up orphan processes
 2. Once dependency cache exists, push `7145f6b006` (already locally committed) to trigger the next native run.
 3. Inspect gp-exporter cases 34-36 and sim test timing in that run.
 4. Rerun/dispatch host after the deps cache exists; confirm whether the clang-cl CXX fix reaches SDL3/libwebp and identify the next host-chain failure.
+
+### Round-27 addendum (context checkpoint)
+- Additional local commits in logseq-arm64, still not pushed while cold deps build runs:
+  - `c85414bff0 ci(host): complete arm64 packaging inputs`
+    - libwebp script now installs `share/licenses/libwebp/COPYING` in the MinGW-like layout required by `build.py`.
+    - `build.py` now branches Windows runtime packaging by the OCaml compiler target (`ocamlc -config-var architecture`): MSVC arm64 copies `gmp*.dll` from the arm64 switch and skips x64 MinGW DLLs/strip; x64 keeps the old MinGW path.
+- Local full `db-sync-sim` result with `:memory:` non-restart outboxes: PASS, real 41.40s, user 25.93s, sys 8.23s.
+- Native cold-cache run `50767821626` reached `Build gmp for arm64 via vcpkg`; that step has been long-running. Do not push until deps cache save or failure.
