@@ -1016,3 +1016,43 @@ Cleaning up orphan processes
   environment (vcvars) in win-arm64-sdl3.sh; native.yml solves this for opam via environment setup.
   FIX: source vcvars64arm / use `vcvarsall.bat x64_arm64` or invoke cmake with -G "Visual Studio 17 2022" -A ARM64
   inside the script, or add the MSVC environment setup step used elsewhere.
+
+## Round 27 (2026-12-21, in progress)
+
+### State / runs
+- Branch `win-arm64-native` in `/Users/tienson/Codes/projects/logseq-arm64`.
+- Pushed:
+  - `31a89ba7cd ci(host): use clang-cl for SDL3 C++ probes`
+  - `90ed8a1b5a test(db-worker): use canonical file URLs for linked PDFs`
+- Local committed but intentionally not pushed yet (to avoid cancelling the cold-cache native build):
+  - `7145f6b006 test(db-worker): use in-memory sync outbox fixtures`
+- Current native CI run for `90ed8a1b5a`: `50767821626`. The matching host run `50767821588` was cancelled deliberately because all Windows opam caches had been evicted and host cannot proceed until native recreates them.
+- IMPORTANT cache regression: previous statements that the opam cache was hot are no longer true. `gh api repos/logseq/logseq/actions/caches` showed only `cygwin-packages-v1` for this branch; both `win-arm64-opam-deps-*` and `win-arm64-opam-switch-*` disappeared, almost certainly due repository cache pressure/eviction. Native run `50767821626` is rebuilding from scratch (`Create arm64 switch via overlay` at last check). Do not push casually while this cold build is in progress because the workflow concurrency cancels it.
+
+### host root cause refinement
+- Round 26's "missing vcvars" diagnosis was incomplete. Real SDL3 failure: C compiler clang-cl configured, then CMake tested CXX and selected GNU-style `clang++.exe`, which rejected MSVC flags (`/DWIN32`, `/EHsc`, `/Ob0`, `/Od`). Fix in `31a89ba7cd` adds clang-cl as CXX compiler/target in SDL3/libwebp scripts.
+- Host run `50765828855` never reached SDL3 because the opam cache was gone: `opam exec --switch=arm64 -- ocamlc -version` failed with `[ERROR] Opam has not been initialised` after cache restore miss. This is infrastructure, not a new compiler failure.
+
+### gp-exporter linked-PDF failure: high-confidence harness fix pushed
+- cljs upstream uses `js/URL` to normalize `file://` URLs. On Windows the canonical form is `file:///C:/...` with forward slashes.
+- The OCaml test originally built `file://" ^ uri_encode_spaces external_pdf_path`, producing a noncanonical drive URL with backslashes on Windows.
+- The test fake `get-file-stat` also used POSIX-only `Gp_node_path.is_absolute`; `C:/...` was treated as relative and joined under the graph dir, so the source PDF stat/copy never happened and no `Linked Paper` block was imported.
+- `90ed8a1b5a` changes only the test harness: canonical file URI construction plus Windows drive-path recognition in the fake stat lookup. Local macOS validation: `test_db_native.exe test gp-exporter 34-36` passes in 0.09s (unchanged POSIX behavior). Windows validation pending in CI.
+
+### sim "deadlock": probably not eio_windows; strong evidence it is test-harness file I/O
+- The sim is synchronous in-memory fake-server sync. It does not use real networking, eio, or websocket event loops.
+- Test 7 (`two-clients-online-offline-sim-test`) has 500 online iterations and 500 offline iterations. Every operation enqueues into a temp-file sqlite outbox. SQLite autocommit/fsync cost dominates.
+- The file-based outbox was itself a workaround for an old filename-keyed schema-ready cache, but `Sync_client_op.ensure_schema` is now per-connection (`schema_ready_dbs`). The cljs upstream uses better-sqlite3 `:memory:` for these fixtures.
+- Local reproduction setup fixed: use opam switch `logseq-native-release-5.5.2`; datascript pins had to move from `c790abc...` to the branch-required `42e830657181f49eb5d8cbeac20460c9c7726293` before `dune build` would compile (`Datascript.Query_timeout` missing with the old pin).
+- Measurements on macOS for test 7 alone:
+  - temp-file outbox: real 7.09s, user 2.28s, sys 3.41s
+  - `:memory:` outbox: real 2.46s, user 1.91s, sys 0.04s
+- Full local `db-sync-sim` group with `:memory:` passes: real 41.40s, user 25.93s, sys 8.23s. Remaining sys time is from tests that intentionally use file-backed queues for restart/persistence coverage.
+- Interpretation: on Windows the temp-file queue likely amplifies small SQLite writes enough that test 7 alone can consume the 1800s job budget. This is a harness portability problem, not evidence of an eio_windows deadlock. Keep file-backed queues only where restart/persistence is the contract: `chaos_run_seed` and the history payload reopen test.
+- Next validation: push `7145f6b006` after the cold native dependency build reaches a cache-save point, then inspect Windows timing. If test 7 completes quickly, close the eio_windows deadlock theory for this suite.
+
+### Immediate continuation plan
+1. Monitor native run `50767821626` until `Save opam switch cache` / `Save opam deps cache`; do not cancel it.
+2. Once dependency cache exists, push `7145f6b006` (already locally committed) to trigger the next native run.
+3. Inspect gp-exporter cases 34-36 and sim test timing in that run.
+4. Rerun/dispatch host after the deps cache exists; confirm whether the clang-cl CXX fix reaches SDL3/libwebp and identify the next host-chain failure.
