@@ -812,3 +812,18 @@ possibly order/state-dependent. TRUE ROOT FIX DEFERRED (post-phase-1 upstream wo
 2. If assertions are genuinely unix-specific test bugs, fix TESTS not code (verify against cljs source semantics)
 3. phase-1 done when all green → phase-2: win-arm64-host.yml draft is UNTRACKED in logseq-arm64 worktree,
    SDL3/libwebp scripts ready, build.py patches ready (see round-20..23)
+
+### OCaml win32unix dup2 CRT-reflection defect (upstream bug, evidence-based)
+`caml_unix_dup2` (otherlibs/unix/dup_win32.c): runtime layer correctly dup2s the HANDLE
+but CloseHandle(oldh) closes fd2's original OS handle. CRT reflection
+`_dup2(CRT_fd(fd1), CRT_fd(fd2))` runs when EITHER fd has a CRT association — but if fd1
+(source) lacks one, CRT_fd_of_filedescr(fd1) is invalid, _dup2 fails silently (retval
+ignored), leaving CRT fd2 registered to the NOW-CLOSED original handle. Any CRT-interleaved
+write (Format->stdout when stdout has CRT fd 1) hits EBADF. Hits alcotest output capture
+hard; production db-worker unaffected (no CRT fd juggling). UPSTREAM-PR-MATERIAL.
+Workaround in flight: alcotest `-v` bypasses capture entirely.
+
+### Baselines (macOS local, same test exes)
+- test_db_sync_sim_native: PASS 84s, 590 tests — Windows 300s timeout implies HANG not
+  slowness (eio_windows event loop suspect — watch verbose output freeze point)
+- test_common_native / test_build_native: PASS clean — Windows failures genuinely platform-specific
