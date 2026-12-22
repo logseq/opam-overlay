@@ -6,7 +6,7 @@ maintainer: "logseq"
 homepage: "https://sourceware.org/libffi/"
 license: "MIT"
 build: [
-  ["sh" "-exc" "pkg-config --exists libffi && echo '#include "ffi.h"' > test.c && echo 'int main(void){ffi_cif cif;return ffi_prep_cif(&cif,FFI_DEFAULT_ABI,0,&ffi_type_void,0,0);}' >> test.c && cp /cygdrive/d/opamroot/arm64/lib/ocaml/ffi.h . && cp /cygdrive/d/opamroot/arm64/lib/ocaml/ffitarget.h . && $(ocamlc -config-var c_compiler) -nologo -I. -c test.c"]
+  ["sh" "-exc" "pkg-config --exists libffi && echo '#include \"ffi.h\"' > test.c && echo 'int main(void){ffi_cif cif;return ffi_prep_cif(&cif,FFI_DEFAULT_ABI,0,&ffi_type_void,0,0);}' >> test.c && cp /cygdrive/d/opamroot/arm64/lib/ocaml/ffi.h . && cp /cygdrive/d/opamroot/arm64/lib/ocaml/ffitarget.h . && $(ocamlc -config-var c_compiler) -nologo -I. -c test.c"]
 ]
 depends: ["host-arch-arm64"]
 flags: conf
