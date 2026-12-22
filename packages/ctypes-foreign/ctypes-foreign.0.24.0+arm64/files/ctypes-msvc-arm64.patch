@@ -10,9 +10,53 @@ diff -ruN a/src/ctypes/ctypes_complex_compatibility.h b/src/ctypes/ctypes_comple
  #define CTYPES_USE_STRUCT_BUILDER 1
  
  #include <math.h>
+diff -ruN a/src/ctypes/ocaml_integers.h b/src/ctypes/ocaml_integers.h
+--- a/src/ctypes/ocaml_integers.h	1970-01-01 08:00:00
++++ b/src/ctypes/ocaml_integers.h	2026-12-22 23:34:51
+@@ -0,0 +1,40 @@
++/*
++ * Copyright (c) 2013 Jeremy Yallop.
++ *
++ * This file is distributed under the terms of the MIT License.
++ * See the file LICENSE for details.
++ */
++
++#ifndef INTEGERS_UNSIGNED_STUBS_H
++#define INTEGERS_UNSIGNED_STUBS_H
++
++#include <caml/mlvalues.h>
++
++#include <stdint.h>
++
++#ifndef OCAML_INTEGERS_INTERNAL
++#ifdef __cplusplus
++extern "C" {
++#endif
++CAMLextern value integers_copy_uint32(uint32_t u);
++CAMLextern value integers_copy_uint64(uint64_t u);
++#ifdef __cplusplus
++}
++#endif
++#endif
++
++#define Integers_val_uint8(t) ((Val_int((uint8_t)t)))
++#define Integers_val_uint16(t) ((Val_int((uint16_t)t)))
++
++#define Integers_val_int8(t) ((Val_int((int8_t)t)))
++#define Integers_val_int16(t) ((Val_int((int16_t)t)))
++
++#define Uint8_val(V) ((uint8_t)(Int_val(V)))
++#define Uint16_val(V) ((uint16_t)(Int_val(V)))
++#define Uint32_val(V) (*((uint32_t *) Data_custom_val(V)))
++#define Uint64_val(V) (*((uint64_t *) Data_custom_val(V)))
++
++#define Int8_val(V) ((int8_t)(Int_val(V)))
++#define Int16_val(V) ((int16_t)(Int_val(V)))
++
++#endif /* INTEGERS_UNSIGNED_STUBS_H */
 diff -ruN a/src/ctypes/posix_types_stubs.c b/src/ctypes/posix_types_stubs.c
 --- a/src/ctypes/posix_types_stubs.c	2026-12-22 08:15:37
-+++ b/src/ctypes/posix_types_stubs.c	2026-12-22 08:21:32
++++ b/src/ctypes/posix_types_stubs.c	2026-12-22 23:35:19
 @@ -13,7 +13,9 @@
  #include <assert.h>
  
@@ -23,7 +67,7 @@ diff -ruN a/src/ctypes/posix_types_stubs.c b/src/ctypes/posix_types_stubs.c
  #include <signal.h>
  #if (!defined _WIN32 || defined __CYGWIN__) && !defined MINIOS
  #include <pthread.h>
-@@ -21,6 +23,16 @@
+@@ -21,6 +23,17 @@
  #include <time.h>
  
  #include <stdint.h>
@@ -35,7 +79,8 @@ diff -ruN a/src/ctypes/posix_types_stubs.c b/src/ctypes/posix_types_stubs.c
 +#endif
 +typedef intptr_t ssize_t;
 +typedef unsigned int useconds_t;
-+typedef int sigset_t;
++typedef unsigned short _mode_t;
++typedef int _sigset_t;
 +#endif
  
  #define EXPOSE_TYPEINFO_COMMON(TYPENAME,STYPENAME)           \
