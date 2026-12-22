@@ -1262,3 +1262,13 @@ At pin `8dd8dcc2`, these LUI dune files only emit system libraries for `mingw*|c
 
 ### Packaging reminder
 `deps/ui/ocaml_host/build.py` already copies SDL3 and vcpkg `gmp*.dll` for ARM64, but does not yet copy `ffi-8.dll`. Since vcpkg `ffi.lib` is an import library, final ARM64 host almost certainly needs `ffi-8.dll` copied beside `LogseqNative.exe` plus license. Add once host link/packaging is reached.
+
+### round 30 implementation update (15:58Z)
+- LUI branch `win-arm64-msvc` was pushed to `logseq/lui` at `36c6080da6acc731de8446e0a79d188402277484`, exactly old pin `8dd8dcc2` plus `fix(native): use portable Windows BOOL in accessibility stubs`. Local xwin compile of patched `lui_ax_windows_stubs.c` passes with zero errors.
+- MinGW/WIDL experiment succeeded: canonical mingw-w64 commit `6163d8d39cb3b36e6fd4e2dd95cd80745140f0af` headers (`dcommon.h`, `dwrite*.h`), with anonymous-union macros and `typedef int WINBOOL`, compile `lui_text_dwrite_stubs.c` for `aarch64-pc-windows-msvc` with zero errors.
+- Logseq local unpushed-at-first commit `c5f44dbb80 ci(host): stage DirectWrite C headers for MSVC` now:
+  * adds `.github/scripts/win-arm64-dwrite-compat.sh`, which downloads those five pinned headers, verifies exact sha256, patches the compatibility macros into `dwrite.h`, and copies them into `$(opam var lib)/ocaml` so dune's existing OCaml include path selects them before SDK DirectWrite headers;
+  * stages them in `win-arm64-host.yml` before `Install UI dependencies`;
+  * updates the LUI pin to `36c6080da6acc731de8446e0a79d188402277484`.
+- Validation: shell syntax ok, actionlint only pre-existing SC2012 info, exact patched-header compile probe passes.
+- Do not push this commit until native run `51096215447` has uploaded the opam artifact, because push triggers a redundant native job. After upload, push `c5f44dbb80`, cancel the redundant push-triggered native run if needed, and manually dispatch host.
