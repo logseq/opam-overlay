@@ -26,6 +26,7 @@ depends: [
   "conf-libffi" {>= "2.0.0"}
   "odoc" {with-doc}
 ]
+patches: ["ctypes-msvc-arm64.patch"]
 build: [
   ["dune" "subst"] {dev}
   [

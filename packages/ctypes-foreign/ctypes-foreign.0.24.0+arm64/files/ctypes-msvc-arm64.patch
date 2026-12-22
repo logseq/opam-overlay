@@ -1,0 +1,74 @@
+diff -ruN a/src/ctypes/ctypes_complex_compatibility.h b/src/ctypes/ctypes_complex_compatibility.h
+--- a/src/ctypes/ctypes_complex_compatibility.h	2026-12-22 08:15:37
++++ b/src/ctypes/ctypes_complex_compatibility.h	2026-12-22 08:21:32
+@@ -32,7 +32,7 @@
+   float parts[2];
+ };
+ 
+-#if defined(__ANDROID__)
++#if defined(__ANDROID__) || (defined(_WIN32) && !defined(__CYGWIN__))
+ #define CTYPES_USE_STRUCT_BUILDER 1
+ 
+ #include <math.h>
+diff -ruN a/src/ctypes/posix_types_stubs.c b/src/ctypes/posix_types_stubs.c
+--- a/src/ctypes/posix_types_stubs.c	2026-12-22 08:15:37
++++ b/src/ctypes/posix_types_stubs.c	2026-12-22 08:21:32
+@@ -13,7 +13,9 @@
+ #include <assert.h>
+ 
+ #include <sys/types.h>
++#if !defined _WIN32 || defined __CYGWIN__
+ #include <unistd.h>
++#endif
+ #include <signal.h>
+ #if (!defined _WIN32 || defined __CYGWIN__) && !defined MINIOS
+ #include <pthread.h>
+@@ -21,6 +23,16 @@
+ #include <time.h>
+ 
+ #include <stdint.h>
++
++#if defined(_WIN32) && !defined(__CYGWIN__)
++#ifndef _PID_T_DEFINED
++typedef int _pid_t;
++#define _PID_T_DEFINED
++#endif
++typedef intptr_t ssize_t;
++typedef unsigned int useconds_t;
++typedef int sigset_t;
++#endif
+ 
+ #define EXPOSE_TYPEINFO_COMMON(TYPENAME,STYPENAME)           \
+   value ctypes_typeof_ ## TYPENAME(value unit)               \
+diff -ruN a/src/ctypes-foreign/ffi_call_stubs.c b/src/ctypes-foreign/ffi_call_stubs.c
+--- a/src/ctypes-foreign/ffi_call_stubs.c	2026-12-22 08:15:37
++++ b/src/ctypes-foreign/ffi_call_stubs.c	2026-12-22 08:21:32
+@@ -8,6 +8,10 @@
+ #include <errno.h>
+ #include <assert.h>
+ #include <string.h>
++#if defined(_WIN32) && !defined(__CYGWIN__)
++#include <malloc.h>
++#define alloca _alloca
++#endif
+ 
+ #include <caml/mlvalues.h>
+ #include <caml/memory.h>
+diff -ruN a/src/ctypes-foreign/foreign_threaded_stubs.c b/src/ctypes-foreign/foreign_threaded_stubs.c
+--- a/src/ctypes-foreign/foreign_threaded_stubs.c	2026-12-22 08:15:37
++++ b/src/ctypes-foreign/foreign_threaded_stubs.c	2026-12-22 08:21:32
+@@ -51,8 +51,14 @@
+   }
+ }
+ 
++#ifdef _MSC_VER
++#pragma section(".CRT$XLB", read)
++__declspec(allocate(".CRT$XLB"))
++PIMAGE_TLS_CALLBACK __crt_ctypes_tls_callback__ = ctypes_tls_callback;
++#else
+ PIMAGE_TLS_CALLBACK __crt_ctypes_tls_callback__ __attribute__ \
+  ((section(".CRT$XLB"))) = ctypes_tls_callback;
++#endif
+ 
+ static int ctypes_thread_actually_register(void)
+ {
