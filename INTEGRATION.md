@@ -1193,3 +1193,72 @@ Remaining known host risks after ctypes:
    miss user32/shell32/gdi32/uiautomationcore/dwrite. Prefer adding those to
    deps/ui/ocaml_host final Windows link flags based on actual unresolved symbols.
 3. Package `ffi-8.dll` and libffi license beside final executable.
+
+## round 30 checkpoint — artifact bridge, local MSVC probes, LUI frontier (2026-12-22T15:55Z)
+
+### Native/cache state
+- Native run `50933551874` on `e42b677559` completed SUCCESS: entire Windows ARM64 db-worker native chain and all native test executables passed. This validates the memory-outbox lifetime fix `e83cec1025`.
+- That run rebuilt and saved the 762MB opam deps cache at about 01:42Z, but by 15:22Z it had again been evicted by repo-wide GitHub cache pressure. Host run `51094535994` therefore missed cache and failed at `Verify cached switch` with `Opam has not been initialised`. This is infrastructure failure, not product failure.
+- Logseq commit `96c2b0e4e6 ci(host): bridge opam deps through artifacts` adds:
+  * `zstd` to Cygwin packages;
+  * native workflow `deps-only` workflow_dispatch input;
+  * after a cold deps install, archive `D:\opamroot` as `opamroot.tar.zst` and upload it as artifact `win-arm64-opam-deps-5.5.2-<install-script-hash>` with 3-day retention;
+  * host workflow cache-miss fallback that queries the latest unexpired artifact by exact name through the GitHub API, downloads the zip, extracts `opamroot.tar.zst`, restores to `/cygdrive/d`, and verifies `ocamlc.exe`;
+  * host workflow is now manual-only (push trigger removed).
+- `actionlint` passes; pre-existing shellcheck infos remain. The push-triggered native recovery run is `51096215447` on `96c2b0e4e6`. At checkpoint it was still in `Create arm64 switch via overlay`. Do not cancel before `Upload opam deps artifact` completes; after artifact upload it may be cancelled if runner capacity matters because native tests were already proven green.
+- After artifact upload, manually dispatch `win-arm64-host.yml` on `win-arm64-native`.
+
+### Overlay state
+Current overlay HEAD is `e543f64` (plus any later commits). Relevant commits:
+- `fa53cc7 ctypes: complete msvc posix type shims`
+- `e543f64 ctypes: drop generated integers header shim` — important correction. Do not re-add `ocaml_integers.h` to the patch; dune generates/copies it.
+- `a300664 conf-libffi: escape arm64 probe include` — valid opam lint now only warnings.
+The first `conf-libffi` edit `a3ad2b1` briefly broke opam syntax due unescaped quotes; fixed by `a300664`.
+
+### ctypes local MSVC probe — major positive evidence
+A local xwin probe environment was created on macOS:
+- installed xwin 0.10.0 via brew;
+- `xwin --accept-license --cache-dir /tmp/xwin-cache --arch aarch64 splat --output /tmp/xwin-arm64`;
+- root `/tmp/xwin-arm64` contains `crt` and `sdk` (about 858MB);
+- compile command shape: `clang --target=aarch64-pc-windows-msvc -fms-compatibility -fms-extensions`, with includes in order `/tmp/xwin-arm64/crt/include`, `/tmp/xwin-arm64/sdk/include/ucrt`, `/um`, `/shared`, plus OCaml and integers headers.
+Using patched ctypes source `/tmp/ctypes-msvc-patch`, every ctypes C stub compiled locally with zero errors, including `posix_types_stubs.c`, `ffi_call_stubs.c`, `ffi_type_stubs.c`, `foreign_threaded_stubs.c`, `dl_stubs.c.win`, complex and ldouble stubs. The probe used macOS libffi 3.5.2 headers only for ffi declarations.
+Initial local probe caught real missing types beyond the first overlay patch: `_mode_t` and `_sigset_t`. Overlay patch now typedefs `ssize_t`, `useconds_t`, `_pid_t`, `_mode_t`, `_sigset_t` under native Windows. Therefore ctypes C compilation is now expected to pass CI unless the real MSVC/ocaml environment differs.
+
+### LUI MSVC frontier — newly proven compile blockers
+Exact LUI pin is `8dd8dcc2b1ede210641a0ded1f1a8345de406913`; a clean archive is in `/tmp/lui-pin`.
+Local xwin compilation of Windows-relevant LUI stubs:
+- PASS: `lui_d3d11_stubs.c`, `lui_gamepad_stubs.c`, `lui_gl_stubs.c`, `lui_shell_windows_stubs.c`, `lui_window_windows_stubs.c`, `lui_shell_stubs.c`.
+- FAIL: `lui_ax_windows_stubs.c` because `WINBOOL` is MinGW-only. MSVC uses `BOOL`. Upstream FFmpeg made the same WINBOOL→BOOL change for MSVC. Occurrences are in `lui_ax_windows_stubs.c` and `lui_ax_windows_text.h`.
+- FAIL: `lui_text_dwrite_stubs.c` because MSVC DirectWrite headers are C++-only (`interface ... : public`, `static_cast`), while the existing 1936-line stub is written for MinGW/WIDL C COM vtables and COBJMACROS. It also implements custom COM objects using C vtables (`IDWriteTextRendererVtbl`, `IDWriteTextAnalysisSourceVtbl`, `IDWriteInlineObjectVtbl`), so simply compiling as C++ is not a small macro-only port. There are 85 function-style `IDWrite*_Method` uses and custom COM implementations.
+Experimental evidence: compiling the file as C++ produced many missing `IDWrite_*` C macros plus strict void* conversion errors; rewriting to C++ is possible but substantial.
+More promising experiment: use mingw-w64 WIDL DirectWrite headers as C compatibility headers while linking MSVC system import libraries. Downloaded into `/tmp/mingw-headers`: `dwrite.h`, `dwrite_1.h`, `dwrite_2.h`, `dwrite_3.h`, `dcommon.h` from `mirror/mingw-w64/master/mingw-w64-headers/include`.
+Compile with `/tmp/mingw-headers` before xwin include dirs. Needed compatibility prefix `/tmp/mingw-compat-prefix.h` currently:
+```
+#define __C89_NAMELESS
+typedef int WINBOOL;
+```
+This reduced errors to only four: `D3DCOLORVALUE` has no members `r/g/b/a` because the anonymous union names were not enabled correctly. Research shows `__C89_NAMELESS` should be `__extension__` for GNU/clang and the `__C89_NAMELESSUNIONNAME*` macros should be empty. Next experiment: make prefix:
+```
+#ifndef __C89_NAMELESS
+#define __C89_NAMELESS __extension__
+#endif
+#define __C89_NAMELESSUNIONNAME
+#define __C89_NAMELESSUNIONNAME1
+#define __C89_NAMELESSUNIONNAME2
+#define __C89_NAMELESSUNIONNAME3
+#define __C89_NAMELESSUNIONNAME4
+typedef int WINBOOL;
+```
+If that compiles, the least invasive LUI port may be vendoring/selecting mingw-w64 DirectWrite headers for MSVC rather than rewriting DirectWrite to C++. Need assess ABI/licensing carefully; WIDL headers are generated and COM ABI-compatible, but mixing them with UCRT/MSVC headers must be scoped narrowly.
+
+### Other anticipated host link issue
+At pin `8dd8dcc2`, these LUI dune files only emit system libraries for `mingw*|cygwin*` and therefore emit nothing for MSVC `system=win64`:
+- `platform/native/lui_ax_windows/dune`: `-luiautomationcore -loleaut32 -lole32 -luuid`
+- `platform/native/lui_shell_windows/dune`: `-luser32 -lshell32 -lole32 -ladvapi32 -lgdi32 -luuid`
+- `platform/native/lui_text_dwrite/dune`: `-ldwrite -lole32`
+- `platform/native/lui_window_windows/dune`: `-luser32 -lgdi32 -limm32`
+- `platform/native/lui_d3d11/dune`: `-ld3d11 -ld3dcompiler -ldxgi -lole32`
+`deps/ui/ocaml_host/dune` already adds some final Windows libs (`ole32 oleaut32 uuid comctl32 mfuuid advapi32`) but not all. Correct architectural fix is probably to make the LUI fragments match `win*` or `mingw*|cygwin*|win*`, then update the LUI pin. Wait for actual unresolved symbols unless patching LUI anyway.
+
+### Packaging reminder
+`deps/ui/ocaml_host/build.py` already copies SDL3 and vcpkg `gmp*.dll` for ARM64, but does not yet copy `ffi-8.dll`. Since vcpkg `ffi.lib` is an import library, final ARM64 host almost certainly needs `ffi-8.dll` copied beside `LogseqNative.exe` plus license. Add once host link/packaging is reached.
