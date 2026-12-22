@@ -1136,3 +1136,60 @@ Known next host risk:
 - ctypes/libffi packaging is not finished yet: once the host executable links,
   inspect the actual DLL name under vcpkg bin and copy it into the packaged
   `bin/` beside the executable, plus the libffi MIT license.
+
+## round 29 checkpoint — ctypes frontier and second cache eviction (2026-12-22T00:35Z)
+
+Native evidence from run 50806512404:
+- `db-sync-sim` suite passed on Windows ARM64 in about 19 minutes. This validates
+  the in-memory outbox work and the sharded runner.
+- The three history suites failed only in high-numbered cases with
+  `Sqlite3.prepare called with closed database`. Cause: round-28 changed the
+  fixture to `:memory:` but still inspected it after `with_test_repos` closed it.
+  Fixed in logseq `e83cec1025` by querying the in-memory queue inside the fixture
+  before cleanup. Local macOS proof: history-properties 300/300,
+  history-preservation 48/48, history-interleavings 204/204 all pass.
+- Current native validation run: `50933551874` on `e42b677559` (contains that fix).
+  Do not cancel it. It is cold-rebuilding the opam toolchain because the big deps
+  cache was evicted again.
+
+Host evidence and ctypes frontier:
+- vcpkg libffi arm64 build succeeded in host run 50806983453: `ffi-8.dll`,
+  `ffi.lib`, `ffi.h`, `ffitarget.h`; cache `vcpkg-libffi-arm64-v1` was saved.
+- UI dependency solving then failed on the upstream ctypes conflict:
+  `(invariant) -> ocaml-env-msvcarm64 -> host-system-msvc` versus
+  `lui -> tgls -> ctypes`. This is not libffi; upstream ctypes declares
+  `conflicts: host-system-msvc`.
+- Overlay now has `ctypes.0.24.0+arm64` and `ctypes-foreign.0.24.0+arm64`
+  (`34af5d9`) with the conflict removed. Because upstream ctypes-foreign depends
+  on `ctypes {= version}`, both packages must be shadowed together.
+- Overlay `4c59a89` adds a first MSVC/clang-cl patch to both packages:
+  * guard unistd.h and typedef ssize_t/useconds_t/sigset_t/_pid_t fallbacks;
+  * map alloca to _alloca through malloc.h;
+  * use __declspec(allocate(".CRT$XLB")) for the TLS callback under _MSC_VER;
+  * use the struct-builder complex compatibility path on native Windows because
+    UCRT complex.h uses _Dcomplex structs rather than C99 _Complex prototypes.
+  This patch is anticipatory, not yet CI-validated. Complex runtime correctness is
+  not important for SDL/tgls; it only has to compile unless a consumer uses complex.
+- Host workflow commit `dfc43d7b90` explicitly runs `opam update ocaml-arm64`
+  before the UI solve. This is required because the restored opam cache contains
+  stale overlay metadata.
+- Host workflow commit `e42b677559` adds SDL3/libwebp cache layers, but they are
+  not yet populated.
+
+Cache emergency:
+- The 762MB `win-arm64-opam-deps-5.5.2-...` cache and the 234MB switch cache have
+  been evicted from GitHub Actions cache again by repository-wide cache pressure.
+  Host run `50933871024` therefore failed immediately with “Opam has not been
+  initialised”. Do not treat that as a product failure.
+- Native run `50933551874` is the recovery run. At checkpoint it was in
+  `Create arm64 switch via overlay`; since deps cache missed, it should rebuild
+  and eventually save the deps cache again. Avoid unnecessary pushes until it does.
+- After cache recovery, dispatch/allow a host run on `dfc43d7b90` or later to test
+  ctypes overlay compilation.
+
+Remaining known host risks after ctypes:
+1. More ctypes MSVC compile errors beyond the first patch.
+2. LUI Windows dune fragments do not match `system=win64`; final host link may
+   miss user32/shell32/gdi32/uiautomationcore/dwrite. Prefer adding those to
+   deps/ui/ocaml_host final Windows link flags based on actual unresolved symbols.
+3. Package `ffi-8.dll` and libffi license beside final executable.
