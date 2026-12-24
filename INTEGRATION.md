@@ -1286,3 +1286,9 @@ At pin `8dd8dcc2`, these LUI dune files only emit system libraries for `mingw*|c
 - High-confidence root cause: tar preserved toolchain symlinks (e.g. `ocamlc.exe -> ocamlc.opt.exe`); Cygwin-restored symlink reparse forms cannot necessarily be executed by native Windows processes. `test -x` passes because Cygwin follows them, then native `opam` cannot.
 - Fix `47a0611cb2 ci(host): materialize opam artifact symlinks`: host artifact restore now recursively replaces symlinks under `D:\opamroot` with resolved payload copies before invoking opam; native future archives use `tar -h` to dereference symlinks at creation time.
 - Pushed `47a0611cb2`; redundant native `51571266561` cancelled; host `51571306562` dispatched. Inspect it first.
+
+### round 30 artifact restore iteration (2026-12-24T11:20Z)
+- Host `51571306562` failed during symlink materialization, before verify: `cp: preserving permissions for '/cygdrive/d/opamroot/.cygwin/root/etc/hosts': Permission denied`.
+- Root cause was our overly broad `cp -a` across all of `D:\opamroot`, including opam's internal Cygwin etc files.
+- Fix `c19396f7b8 ci(host): copy opam switch symlink targets`: restrict materialization to `D:\opamroot\arm64` and use `cp -rL` rather than ACL-preserving `cp -a`.
+- Pushed; redundant native `51576122249` cancelled; host `51576158349` dispatched. Inspect it first.
