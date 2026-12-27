@@ -1292,3 +1292,8 @@ At pin `8dd8dcc2`, these LUI dune files only emit system libraries for `mingw*|c
 - Root cause was our overly broad `cp -a` across all of `D:\opamroot`, including opam's internal Cygwin etc files.
 - Fix `c19396f7b8 ci(host): copy opam switch symlink targets`: restrict materialization to `D:\opamroot\arm64` and use `cp -rL` rather than ACL-preserving `cp -a`.
 - Pushed; redundant native `51576122249` cancelled; host `51576158349` dispatched. Inspect it first.
+
+### round 30 directwrite staging iteration (2026-12-26T05:35Z)
+- Host `51576158349` reached `Stage DirectWrite C compatibility headers`, proving artifact restore and opam switch verification now work end to end. SDL3/libwebp/libffi also completed and caches were saved.
+- The staging step failed on another Windows/Cygwin boundary issue: `opam var lib` emits CRLF, producing `/cygdrive/d/opamroot/arm64/lib'\r'/ocaml/`, so `cp` reported target not a directory.
+- Fix `c4f39334d8 ci(host): trim opam path carriage returns`; pushed. Redundant native `52098603811` cancelled. New host run `52098626384` dispatched. Inspect it first.
