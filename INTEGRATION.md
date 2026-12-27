@@ -1297,3 +1297,8 @@ At pin `8dd8dcc2`, these LUI dune files only emit system libraries for `mingw*|c
 - Host `51576158349` reached `Stage DirectWrite C compatibility headers`, proving artifact restore and opam switch verification now work end to end. SDL3/libwebp/libffi also completed and caches were saved.
 - The staging step failed on another Windows/Cygwin boundary issue: `opam var lib` emits CRLF, producing `/cygdrive/d/opamroot/arm64/lib'\r'/ocaml/`, so `cp` reported target not a directory.
 - Fix `c4f39334d8 ci(host): trim opam path carriage returns`; pushed. Redundant native `52098603811` cancelled. New host run `52098626384` dispatched. Inspect it first.
+
+### round 30 artifact expiry/rebuild (2026-12-27T11:20Z)
+- Host `52098626384` failed before download: `no unexpired opam deps artifact named win-arm64-opam-deps-...`. The original 3-day artifact from 2026-12-22 expired and the deps cache had again been evicted.
+- Fix `9369510d7e ci(host): keep opam artifact for seven days` raises artifact retention from 3 to 7 days. Pushed; redundant push-native `52099479304` cancelled.
+- Manual deps-only native regeneration dispatched: run `52099503448` on `9369510d7e`. This uses the new `tar -h` dereferencing behavior. Wait for `Upload opam deps artifact`, then manually dispatch host on the same branch. Do not cancel the deps-only run before upload.
