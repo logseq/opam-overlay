@@ -1302,3 +1302,10 @@ At pin `8dd8dcc2`, these LUI dune files only emit system libraries for `mingw*|c
 - Host `52098626384` failed before download: `no unexpired opam deps artifact named win-arm64-opam-deps-...`. The original 3-day artifact from 2026-12-22 expired and the deps cache had again been evicted.
 - Fix `9369510d7e ci(host): keep opam artifact for seven days` raises artifact retention from 3 to 7 days. Pushed; redundant push-native `52099479304` cancelled.
 - Manual deps-only native regeneration dispatched: run `52099503448` on `9369510d7e`. This uses the new `tar -h` dereferencing behavior. Wait for `Upload opam deps artifact`, then manually dispatch host on the same branch. Do not cancel the deps-only run before upload.
+
+### round 30 warm-cache artifact iteration (2026-12-29T15:25Z)
+- Deps-only native `52099503448` completed the full cold dependency rebuild and successfully saved the 799MB opam deps cache, but failed in `Archive opam deps artifact` because `tar -h` tried to dereference opam's internal Cygwin symlinks whose targets appear/disappear outside the archived tree: `opamroot/.cygwin/root/lib/terminfo: File removed before we read it` and `trust-extract-compat`. Thus no new opam artifact was uploaded.
+- The hot opam deps cache did exist immediately afterward, so host `52549457421` was manually dispatched to use it. It is still queued behind other CI jobs.
+- Fix `c022928238 ci(host): publish deps artifact from warm cache`: reverts `tar -h` (host-side symlink materialization is the correct path) and makes `deps-only=true` archive/upload the artifact even when the opam deps cache hits. This allows regenerating the artifact from a warm cache in minutes instead of another cold rebuild.
+- Pushed `c022928238`; redundant push-native `52549609798` cancelled. New deps-only artifact regeneration run `52549653367` is queued. Host `52549457421` is also queued. Both are waiting for windows-11-arm runner capacity.
+- `/tmp/lui-msvc` and `/tmp/lui-pin` disappeared with /tmp cleanup; recreate from `git@github.com:logseq/lui.git` branch `win-arm64-msvc` commit `36c6080da6acc731de8446e0a79d188402277484` if local preflight is needed.
