@@ -1344,3 +1344,11 @@ At pin `8dd8dcc2`, these LUI dune files only emit system libraries for `mingw*|c
 - The repeated three-package failure may be systemic native-toolchain breakage after artifact restore rather than independent package bugs. Host workflow now includes `Smoke native compile` (`ocamlopt` plus a direct `clang-cl` C compile) before SDL3 and uploads `D:\opamroot\log\` as well as build-dir logs.
 - Pushed `23efe9b725 ci(host): expose native compile failures`; cancelled redundant push-native `52756466694`; active diagnostic host run is `52756503643`.
 - User cadence request: check roughly hourly and continue autonomously. When the diagnostic run completes, first inspect smoke compile, then download `opam-build-logs-host`; only then patch package-specific issues.
+
+### round 33 exact opam log diagnosis (2026-12-30T13:35Z)
+- Diagnostic host `52756503643` proved the restored toolchain is sound: `Smoke native compile` passed (`ocamlopt` and direct `clang-cl`). SDL3/libwebp caches were hot and skipped. Failure remained in `Install UI dependencies`.
+- `opam-build-logs-host` artifact `18244675379` finally provided exact logs:
+  - `conf-libffi`: stopped at `pkg-config --exists libffi`; no compiler evidence. Since the workflow already stages `ffi.h`, `ffitarget.h`, `ffi.lib`, and `ffi-8.dll` into the switch, the conf package no longer uses pkg-config and probes the staged headers directly with `clang-cl`.
+  - `datascript-ocaml-native`: C stub compilation passed; failure was `ocamlmklib ... -ldopt -L. -ldopt sqlite3.lib` / `Fatal error: Cannot find file "sqlite3.lib"`. Host now passes `DATASCRIPT_SQLITE_LIB_DIR=D:/sqlite3-arm64/lib` in `Install UI dependencies`.
+  - no ctypes package log was present, so ctypes may not actually have started; do not patch ctypes further until a real ctypes log exists.
+- Pushed overlay fix `fix(conf-libffi): probe staged headers directly` and Logseq `0489f5f322 ci(host): pass sqlite library dir`. Cancelled redundant push-native `52759392525`. Active host validation run: `52759419822`.
