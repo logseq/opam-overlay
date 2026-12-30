@@ -1389,3 +1389,7 @@ At pin `8dd8dcc2`, these LUI dune files only emit system libraries for `mingw*|c
 ### round 38 ctypes compile risk note (2026-12-30T15:55Z)
 - Active host `52765054248` is validating the opam-extraction-fixed ctypes package. Before patching further, download/inspect its `opam-build-logs-host`.
 - Possible next ctypes compile risk in the overlay's POSIX fallback block: MSVC/UCRT and/or mingw already define some underscore-prefixed types. In particular `_mode_t` is defined in mingw-w64 `sys/types.h` under `_MODE_T_`; UCRT `sys/types.h` definitely has `_ino_t`, `_dev_t`, `_off_t`, but exact newer `_pid_t/_mode_t` coverage must be verified against SDK 10.0.26100. If compile reports typedef redefinition, guard fallbacks with the exact header macros rather than typedefing unconditionally.
+
+### round 39 ctypes passes, LUI frontier reached (2026-12-30T16:15Z)
+- Host `52765054248` failed in `Install UI dependencies`, but the failure is no longer ctypes: the only failed action is `build lui 0.1.0`. Therefore `ctypes.0.24.0+arm64` / `conf-libffi` have finally compiled/installed successfully in MSVC ARM64 CI. This validates the extra-files fix and the ctypes patch extraction path.
+- Next exact task: download `opam-build-logs-host` from run `52765054248`, inspect the LUI dune log, and fix the first LUI compile/link/build error. Do not reopen ctypes unless a ctypes-foreign failure appears after `lui` progresses.
