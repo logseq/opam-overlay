@@ -1375,3 +1375,8 @@ At pin `8dd8dcc2`, these LUI dune files only emit system libraries for `mingw*|c
 - The actual root cause is an opam 2.3+ behavior change: files under package `files/` are ignored unless explicitly declared in the opam file's `extra-files` field with checksums. The ctypes overlay opam files lacked `extra-files`, so opam never copied `ctypes-msvc-arm64.patch` into the source tree. This explains why GNU patch locally applied cleanly but opam always reported `Not_found` before compilation.
 - Therefore do not iterate on patch content further until `extra-files` is added to both `ctypes.0.24.0+arm64` and `ctypes-foreign.0.24.0+arm64`. The currently dispatched host `52763892347` was still running the pre-fix workflow and was cancelled as doomed.
 - Useful reference: opam manual says before opam 2.3 all files were copied; since opam 2.3 only files listed in `extra-files` are copied. `opam admin update-extrafiles` can generate the field.
+
+### round 37 ctypes extra-files validated (2026-12-30T15:25Z)
+- Added `extra-files` entries with SHA256 `a2ffc90e582ffc68bcfcd8707b51309e3c7541fd97b9a4cdc0bc655f6d4813d2` to both ctypes shadow opam files. `opam lint` passes for both.
+- Local end-to-end opam validation now succeeds: in a fresh temporary OPAMROOT, `opam source ctypes.0.24.0+arm64` extracted successfully with no patch warning. Patched evidence is present (`CTYPES_USE_STRUCT_BUILDER`, `_alloca`, `.CRT$XLB`). This is the first time the ctypes overlay patch path has been validated through opam itself rather than GNU patch.
+- Pushed overlay `7c3796d fix(ctypes): declare patch extra files`. Next host run should finally compile ctypes rather than fail during source extraction.
