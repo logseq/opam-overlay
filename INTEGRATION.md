@@ -1385,3 +1385,7 @@ At pin `8dd8dcc2`, these LUI dune files only emit system libraries for `mingw*|c
 - Active host run: `52765054248`, dispatched after overlay `7c3796d`. It is the first run expected to get past ctypes patch extraction. If `Install UI dependencies` fails, inspect `opam-build-logs-host` immediately; artifact collection now includes `D:\opamroot\log\`.
 - Do not re-diagnose patch extraction: `opam source` locally proved the extra-files fix. The next failure, if any, should be a real compile/link error or a downstream package issue.
 - Note `/tmp/xwin-arm64` may have been cleaned again; recreate with `xwin --accept-license --cache-dir /tmp/xwin-cache --arch aarch64 splat --output /tmp/xwin-arm64` if local probes are needed.
+
+### round 38 ctypes compile risk note (2026-12-30T15:55Z)
+- Active host `52765054248` is validating the opam-extraction-fixed ctypes package. Before patching further, download/inspect its `opam-build-logs-host`.
+- Possible next ctypes compile risk in the overlay's POSIX fallback block: MSVC/UCRT and/or mingw already define some underscore-prefixed types. In particular `_mode_t` is defined in mingw-w64 `sys/types.h` under `_MODE_T_`; UCRT `sys/types.h` definitely has `_ino_t`, `_dev_t`, `_off_t`, but exact newer `_pid_t/_mode_t` coverage must be verified against SDK 10.0.26100. If compile reports typedef redefinition, guard fallbacks with the exact header macros rather than typedefing unconditionally.
