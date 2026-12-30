@@ -1352,3 +1352,7 @@ At pin `8dd8dcc2`, these LUI dune files only emit system libraries for `mingw*|c
   - `datascript-ocaml-native`: C stub compilation passed; failure was `ocamlmklib ... -ldopt -L. -ldopt sqlite3.lib` / `Fatal error: Cannot find file "sqlite3.lib"`. Host now passes `DATASCRIPT_SQLITE_LIB_DIR=D:/sqlite3-arm64/lib` in `Install UI dependencies`.
   - no ctypes package log was present, so ctypes may not actually have started; do not patch ctypes further until a real ctypes log exists.
 - Pushed overlay fix `fix(conf-libffi): probe staged headers directly` and Logseq `0489f5f322 ci(host): pass sqlite library dir`. Cancelled redundant push-native `52759392525`. Active host validation run: `52759419822`.
+
+### round 33 waiting state (2026-12-30T13:50Z)
+- Active host `52759419822` is still in `Restore opam deps artifact`. The large opam deps cache is absent again from `gh cache list`; small SDL3/libwebp/libffi caches are present. Thus artifact restore is expected on every host iteration until cache pressure subsides. Do not mistake the long restore for a product failure.
+- Exact prior evidence remains: native smoke compile is sound; fix conf-libffi pkg-config probe and datascript sqlite lib dir first; no real ctypes log yet.
