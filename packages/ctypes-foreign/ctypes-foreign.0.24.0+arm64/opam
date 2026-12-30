@@ -27,6 +27,9 @@ depends: [
   "odoc" {with-doc}
 ]
 patches: ["ctypes-msvc-arm64.patch"]
+extra-files: [
+  ["ctypes-msvc-arm64.patch" "sha256=a2ffc90e582ffc68bcfcd8707b51309e3c7541fd97b9a4cdc0bc655f6d4813d2"]
+]
 build: [
   ["dune" "subst"] {dev}
   [
