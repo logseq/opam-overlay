@@ -1393,3 +1393,11 @@ At pin `8dd8dcc2`, these LUI dune files only emit system libraries for `mingw*|c
 ### round 39 ctypes passes, LUI frontier reached (2026-12-30T16:15Z)
 - Host `52765054248` failed in `Install UI dependencies`, but the failure is no longer ctypes: the only failed action is `build lui 0.1.0`. Therefore `ctypes.0.24.0+arm64` / `conf-libffi` have finally compiled/installed successfully in MSVC ARM64 CI. This validates the extra-files fix and the ctypes patch extraction path.
 - Next exact task: download `opam-build-logs-host` from run `52765054248`, inspect the LUI dune log, and fix the first LUI compile/link/build error. Do not reopen ctypes unless a ctypes-foreign failure appears after `lui` progresses.
+
+### round 40 first real LUI failure (2026-12-30T16:25Z)
+- Run `52765054248` exact opam result: `conf-libffi`, `ctypes`, `ctypes-foreign`, `sdl3`, and `tgls` all installed successfully on MSVC ARM64. This is a major frontier passed.
+- LUI log artifact `18247971992`, file `lui-11064-086380.out`: most Windows C stubs compile cleanly (DirectWrite/window/sqlite/terminal only warnings). The first hard failure is not a C error:
+  - `platform/native/lui_gamepad/dune` evaluates `%{system}` as `win64`.
+  - its case only matches `mingw*|win32`, so it wrongly enters the pkg-config branch and `bash`/`pkg-config` exits 139.
+  - correct immediate fix: include `win64` in the Windows case, or better test `%{os_type}` where the intent is OS rather than toolchain.
+- Also audit LUI dune files for `mingw*|cygwin*` and `mingw*|win32` system matches; MSVC is `win64`. Link flag cases may need `win64` too, though the Logseq host currently adds system libraries itself.
