@@ -1380,3 +1380,8 @@ At pin `8dd8dcc2`, these LUI dune files only emit system libraries for `mingw*|c
 - Added `extra-files` entries with SHA256 `a2ffc90e582ffc68bcfcd8707b51309e3c7541fd97b9a4cdc0bc655f6d4813d2` to both ctypes shadow opam files. `opam lint` passes for both.
 - Local end-to-end opam validation now succeeds: in a fresh temporary OPAMROOT, `opam source ctypes.0.24.0+arm64` extracted successfully with no patch warning. Patched evidence is present (`CTYPES_USE_STRUCT_BUILDER`, `_alloca`, `.CRT$XLB`). This is the first time the ctypes overlay patch path has been validated through opam itself rather than GNU patch.
 - Pushed overlay `7c3796d fix(ctypes): declare patch extra files`. Next host run should finally compile ctypes rather than fail during source extraction.
+
+### round 38 active ctypes compile validation (2026-12-30T15:40Z)
+- Active host run: `52765054248`, dispatched after overlay `7c3796d`. It is the first run expected to get past ctypes patch extraction. If `Install UI dependencies` fails, inspect `opam-build-logs-host` immediately; artifact collection now includes `D:\opamroot\log\`.
+- Do not re-diagnose patch extraction: `opam source` locally proved the extra-files fix. The next failure, if any, should be a real compile/link error or a downstream package issue.
+- Note `/tmp/xwin-arm64` may have been cleaned again; recreate with `xwin --accept-license --cache-dir /tmp/xwin-cache --arch aarch64 splat --output /tmp/xwin-arm64` if local probes are needed.
