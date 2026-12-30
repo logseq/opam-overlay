@@ -1404,3 +1404,7 @@ At pin `8dd8dcc2`, these LUI dune files only emit system libraries for `mingw*|c
 
 ### round 40 LUI patch attempt note (2026-12-30T16:35Z)
 - First attempted mechanical replacement in `/tmp/lui-msvc/platform/native/lui_gamepad/dune` failed because the exact shell string in the file did not match the Python literal. No LUI change was written or pushed. Inspect the actual dune line before editing.
+
+### round 41 LUI gamepad MSVC detection fix (2026-12-30T16:45Z)
+- Pushed LUI `1bb0e5ddc155b3e240e2a1c4c35cfb1ae3271b26 fix(native): detect msvc windows in gamepad flags` on branch `win-arm64-msvc`.
+- Exact change: `platform/native/lui_gamepad/dune` now checks `%{os_type}` = `Win32` instead of matching `%{system}` against `mingw*|win32`; MSVC reports `system=win64`. This targets the CI exit-139 pkg-config branch failure.
