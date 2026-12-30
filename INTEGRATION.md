@@ -1408,3 +1408,11 @@ At pin `8dd8dcc2`, these LUI dune files only emit system libraries for `mingw*|c
 ### round 41 LUI gamepad MSVC detection fix (2026-12-30T16:45Z)
 - Pushed LUI `1bb0e5ddc155b3e240e2a1c4c35cfb1ae3271b26 fix(native): detect msvc windows in gamepad flags` on branch `win-arm64-msvc`.
 - Exact change: `platform/native/lui_gamepad/dune` now checks `%{os_type}` = `Win32` instead of matching `%{system}` against `mingw*|win32`; MSVC reports `system=win64`. This targets the CI exit-139 pkg-config branch failure.
+
+### round 42 active LUI gamepad validation (2026-12-30T16:55Z)
+- Logseq pin updated to LUI `1bb0e5ddc155b3e240e2a1c4c35cfb1ae3271b26`; Logseq commit `8e7aa1f0dc ci(host): pin msvc gamepad fix` pushed.
+- Redundant push-native `52767704032` cancelled. Active host validation run: `52767731567`.
+- Expected sequence: artifact restore (~8 min because opam deps cache is evicted), sqlite shim, native smoke compile, hot SDL3/libwebp/libffi caches, DirectWrite staging, then `Install UI dependencies`.
+- Known good already: ctypes, ctypes-foreign, conf-libffi, sdl3, tgls all install. First previous LUI blocker was gamepad `%{system}=win64` falling into pkg-config branch; fixed in LUI `1bb0e5d` using `%{os_type}=Win32`.
+- If `Install UI dependencies` fails again, download `opam-build-logs-host` and inspect the newest `lui-*.out`. Next likely issues: other `%{system}` cases in LUI dune files use `mingw*|cygwin*` for link flags (`lui_ax_windows`, `lui_shell_windows`, `lui_text_dwrite`, `lui_window_windows`), but those do not block compilation; final Logseq host already adds the needed system libs itself.
+- Remember user requested hourly checks/autonomous continuation. Continue without waiting for user input.
