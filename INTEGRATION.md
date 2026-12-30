@@ -1356,3 +1356,10 @@ At pin `8dd8dcc2`, these LUI dune files only emit system libraries for `mingw*|c
 ### round 33 waiting state (2026-12-30T13:50Z)
 - Active host `52759419822` is still in `Restore opam deps artifact`. The large opam deps cache is absent again from `gh cache list`; small SDL3/libwebp/libffi caches are present. Thus artifact restore is expected on every host iteration until cache pressure subsides. Do not mistake the long restore for a product failure.
 - Exact prior evidence remains: native smoke compile is sound; fix conf-libffi pkg-config probe and datascript sqlite lib dir first; no real ctypes log yet.
+
+### round 34 conf-libffi arity and libffi pc (2026-12-30T14:05Z)
+- Host `52759419822`: datascript now recompiled successfully, confirming `DATASCRIPT_SQLITE_LIB_DIR` fixed the sqlite link failure. Remaining failures were `conf-libffi` and nominal `ctypes`.
+- Exact conf-libffi log: probe called `ffi_prep_cif` with 6 arguments; libffi expects 5. This was a bug in the overlay probe, not libffi/MSVC. Fixed overlay with `fix(conf-libffi): correct probe arity`.
+- No real ctypes log existed again, so ctypes is still unvalidated and may simply have been aborted behind conf-libffi.
+- Because the first conf failure occurred at missing/failing `pkg-config --exists libffi`, host now writes deterministic `libffi.pc` metadata with Windows-style `D:/vcpkg-libffi/arm64-windows` paths after staging vcpkg libffi. This is needed for ctypes-foreign discovery and for `-L` resolution of `ffi.lib`.
+- Pushed Logseq `7277fe1d68 ci(host): write libffi pkg-config metadata`; cancelled push-native `52761380074`; active host run `52761411135`.
