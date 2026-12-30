@@ -1401,3 +1401,6 @@ At pin `8dd8dcc2`, these LUI dune files only emit system libraries for `mingw*|c
   - its case only matches `mingw*|win32`, so it wrongly enters the pkg-config branch and `bash`/`pkg-config` exits 139.
   - correct immediate fix: include `win64` in the Windows case, or better test `%{os_type}` where the intent is OS rather than toolchain.
 - Also audit LUI dune files for `mingw*|cygwin*` and `mingw*|win32` system matches; MSVC is `win64`. Link flag cases may need `win64` too, though the Logseq host currently adds system libraries itself.
+
+### round 40 LUI patch attempt note (2026-12-30T16:35Z)
+- First attempted mechanical replacement in `/tmp/lui-msvc/platform/native/lui_gamepad/dune` failed because the exact shell string in the file did not match the Python literal. No LUI change was written or pushed. Inspect the actual dune line before editing.
