@@ -1363,3 +1363,9 @@ At pin `8dd8dcc2`, these LUI dune files only emit system libraries for `mingw*|c
 - No real ctypes log existed again, so ctypes is still unvalidated and may simply have been aborted behind conf-libffi.
 - Because the first conf failure occurred at missing/failing `pkg-config --exists libffi`, host now writes deterministic `libffi.pc` metadata with Windows-style `D:/vcpkg-libffi/arm64-windows` paths after staging vcpkg libffi. This is needed for ctypes-foreign discovery and for `-L` resolution of `ffi.lib`.
 - Pushed Logseq `7277fe1d68 ci(host): write libffi pkg-config metadata`; cancelled push-native `52761380074`; active host run `52761411135`.
+
+### round 35 ctypes patch format fix (2026-12-30T14:25Z)
+- Host `52761411135`: `conf-libffi` installed successfully. `datascript` also recompiled successfully. The only failure was `ctypes.0.24.0+arm64`, before compilation: `These patches didn't apply ... ctypes-msvc-arm64.patch: Not_found`.
+- Root cause hypothesis: the overlay patch was GNU `diff -ruN` format while using git-style `a/`/`b/` paths. opam's pure OCaml patch parser is much stricter than GNU patch and reliably supports canonical git-style patches. Converted both ctypes patch copies to `diff --git` format; GNU patch dry-run still passes. Added `.gitattributes` with `*.patch text eol=lf` so Windows clones cannot materialize CRLF patch files.
+- Host-generated `libffi.pc` no longer claims a potentially wrong exact upstream version; it uses major version `3` because only existence/cflags/libs discovery consumes it.
+- Pushed overlay `fix(ctypes): use git patch format` and Logseq commit for the pkg-config version. Active host validation is the newly dispatched run after those pushes.
