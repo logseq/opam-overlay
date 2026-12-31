@@ -1416,3 +1416,9 @@ At pin `8dd8dcc2`, these LUI dune files only emit system libraries for `mingw*|c
 - Known good already: ctypes, ctypes-foreign, conf-libffi, sdl3, tgls all install. First previous LUI blocker was gamepad `%{system}=win64` falling into pkg-config branch; fixed in LUI `1bb0e5d` using `%{os_type}=Win32`.
 - If `Install UI dependencies` fails again, download `opam-build-logs-host` and inspect the newest `lui-*.out`. Next likely issues: other `%{system}` cases in LUI dune files use `mingw*|cygwin*` for link flags (`lui_ax_windows`, `lui_shell_windows`, `lui_text_dwrite`, `lui_window_windows`), but those do not block compilation; final Logseq host already adds the needed system libs itself.
 - Remember user requested hourly checks/autonomous continuation. Continue without waiting for user input.
+
+### round 43 gamepad fixed, next failure codemirror regexp (2026-12-30T17:10Z)
+- Host `52767731567` completed failure. The gamepad exit-139 failure is gone; LUI itself was not the failing package this round. UI deps advanced to additional packages (`ecma-regex`, `idna`, `markup`, `mcp-kit`, `uchar` installed).
+- New exact failure is `build codemirror-ml dev` in `platform/native/regexp`: clang-cl rejects/ignores GCC-style `-include quickjs_regexp_namespace.h`, then treats that header as another input and errors `cannot specify '/Fo...obj' when compiling multiple source files` for `regexp_stubs`, `libregexp`, and `libunicode`.
+- Correct next fix: use clang-cl/MSVC forced-include spelling `/FIquickjs_regexp_namespace.h` when `%{os_type}`/`%{system}` is MSVC Windows, or otherwise generate compiler-specific flags. Do not touch ctypes/gamepad again.
+- Artifact `18249501798` downloaded locally to `/tmp/host-opam-lui2`; main opam output already contains exact errors.
