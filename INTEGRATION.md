@@ -1432,3 +1432,8 @@ At pin `8dd8dcc2`, these LUI dune files only emit system libraries for `mingw*|c
 - Logseq pin updated to codemirror-ml `ee1563743646510b9098a721192c154489a3b23f`; Logseq commit `9c4da1f51ce ci(host): pin msvc regexp fix` pushed.
 - Cancelled redundant push-native `52929756978`. Active host validation run: `52929779381`.
 - Expected state entering run: ctypes/foreign/sdl3/tgls are known good; gamepad is fixed; codemirror regexp should now compile with `/FI` on MSVC. If UI deps fail, inspect `opam-build-logs-host` and identify the next package/error without revisiting those fixed layers.
+
+### round 46 regexp patch syntax mistake (2026-12-31T08:45Z)
+- Host `52929779381` still failed at codemirror-ml, but not due C compilation: my generated dune edit is syntactically invalid. Exact error: `platform/native/regexp/dune line 21: unclosed parenthesis at end of input`.
+- This is an agent patch syntax mistake, not an MSVC semantic failure. Fix the parentheses in `/tmp/codemirror-ml/platform/native/regexp/dune`, validate locally with `dune parse` or at minimum a small s-expression/paren check, push a corrected codemirror commit, then update the Logseq pin.
+- Active artifact `18316810439`; no deeper evidence because dune never ran.
