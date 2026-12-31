@@ -1427,3 +1427,8 @@ At pin `8dd8dcc2`, these LUI dune files only emit system libraries for `mingw*|c
 - Pushed codemirror-ml branch `win-arm64-msvc` commit `ee1563743646510b9098a721192c154489a3b23f fix(regexp): use msvc forced include spelling`, based on pinned `181d18aff8a761926e67b13aa6d1dcac0a478b32`.
 - Exact change: `platform/native/regexp/dune` now generates `quickjs_include.sexp`; on `%{os_type}=Win32` it emits `/FIquickjs_regexp_namespace.h`, otherwise GCC-style `-include quickjs_regexp_namespace.h`.
 - Next: pin this commit in `deps/ui/scripts/install-opam-deps.sh`, push Logseq, cancel redundant native, dispatch host.
+
+### round 45 active codemirror regexp validation (2026-12-30T17:35Z)
+- Logseq pin updated to codemirror-ml `ee1563743646510b9098a721192c154489a3b23f`; Logseq commit `9c4da1f51ce ci(host): pin msvc regexp fix` pushed.
+- Cancelled redundant push-native `52929756978`. Active host validation run: `52929779381`.
+- Expected state entering run: ctypes/foreign/sdl3/tgls are known good; gamepad is fixed; codemirror regexp should now compile with `/FI` on MSVC. If UI deps fail, inspect `opam-build-logs-host` and identify the next package/error without revisiting those fixed layers.
