@@ -1437,3 +1437,7 @@ At pin `8dd8dcc2`, these LUI dune files only emit system libraries for `mingw*|c
 - Host `52929779381` still failed at codemirror-ml, but not due C compilation: my generated dune edit is syntactically invalid. Exact error: `platform/native/regexp/dune line 21: unclosed parenthesis at end of input`.
 - This is an agent patch syntax mistake, not an MSVC semantic failure. Fix the parentheses in `/tmp/codemirror-ml/platform/native/regexp/dune`, validate locally with `dune parse` or at minimum a small s-expression/paren check, push a corrected codemirror commit, then update the Logseq pin.
 - Active artifact `18316810439`; no deeper evidence because dune never ran.
+
+### round 47 regexp dune syntax corrected (2026-12-31T08:55Z)
+- Fixed codemirror dune parentheses: line now `(flags (:standard (:include quickjs_include.sexp)))))`; the missing fifth close was the library form. Force-pushed corrected codemirror branch commit `62ca0c52a359bd598106ab7f1d4b2e23882cfa87` (branch `win-arm64-msvc`; branch is ours, history rewrite acceptable here).
+- Logseq pin updated and pushed in commit `9f3d762a0afd ci(host): pin corrected regexp fix`. Next: cancel redundant push-native for `9f3d762a0afd` if present, dispatch host, validate.
