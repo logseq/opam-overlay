@@ -1422,3 +1422,8 @@ At pin `8dd8dcc2`, these LUI dune files only emit system libraries for `mingw*|c
 - New exact failure is `build codemirror-ml dev` in `platform/native/regexp`: clang-cl rejects/ignores GCC-style `-include quickjs_regexp_namespace.h`, then treats that header as another input and errors `cannot specify '/Fo...obj' when compiling multiple source files` for `regexp_stubs`, `libregexp`, and `libunicode`.
 - Correct next fix: use clang-cl/MSVC forced-include spelling `/FIquickjs_regexp_namespace.h` when `%{os_type}`/`%{system}` is MSVC Windows, or otherwise generate compiler-specific flags. Do not touch ctypes/gamepad again.
 - Artifact `18249501798` downloaded locally to `/tmp/host-opam-lui2`; main opam output already contains exact errors.
+
+### round 44 codemirror regexp fix pushed (2026-12-30T17:20Z)
+- Pushed codemirror-ml branch `win-arm64-msvc` commit `ee1563743646510b9098a721192c154489a3b23f fix(regexp): use msvc forced include spelling`, based on pinned `181d18aff8a761926e67b13aa6d1dcac0a478b32`.
+- Exact change: `platform/native/regexp/dune` now generates `quickjs_include.sexp`; on `%{os_type}=Win32` it emits `/FIquickjs_regexp_namespace.h`, otherwise GCC-style `-include quickjs_regexp_namespace.h`.
+- Next: pin this commit in `deps/ui/scripts/install-opam-deps.sh`, push Logseq, cancel redundant native, dispatch host.
